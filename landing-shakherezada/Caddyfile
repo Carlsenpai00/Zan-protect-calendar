@@ -3,10 +3,10 @@
 	encode zstd gzip
 
 	# служебные файлы не отдаём
-	@private path /Dockerfile /Caddyfile /README.md /seo-keywords.md
+	@private path /Dockerfile /Caddyfile /README.md /railway.json /src /src/*
 	respond @private 404
 
-	# библиотеки и 3D-модель меняются редко — кэшируем надолго
+	# шрифты, стили и скрипты: у файлов есть метка версии ?v= — кэшируем надолго
 	@assets path /assets/*
 	header @assets Cache-Control "public, max-age=2592000"
 

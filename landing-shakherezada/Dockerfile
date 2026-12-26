@@ -3,5 +3,5 @@
 FROM caddy:2-alpine
 WORKDIR /srv
 COPY . /srv
-RUN rm -f /srv/Dockerfile /srv/README.md /srv/seo-keywords.md && mv /srv/Caddyfile /etc/caddy/Caddyfile
+RUN rm -rf /srv/Dockerfile /srv/README.md /srv/railway.json /srv/src && mv /srv/Caddyfile /etc/caddy/Caddyfile
 CMD ["caddy", "run", "--config", "/etc/caddy/Caddyfile"]
