@@ -100,33 +100,12 @@ def help_(t):
 </section>'''
 
 
-def cases(t):
-    c = t["cases"]
-    m = c["main"]
-    more = "".join(f'<li><p class="case-n">{nb(a)}</p><h3>{nb(b)}</h3><p>{nb(x)}</p></li>' for a, b, x in c["more"])
-    return f'''<section class="dark" id="cases">
-  <div class="wrap">
-    <h2>{c["h2"]}</h2>
-    <div class="case rv">
-      <article>
-        <p class="case-sum">{nb(m["sum"])}</p>
-        <h3>{nb(m["h3"])}</h3>
-        <p>{nb(m["text"])}</p>
-        <p><b>{c["take"]}</b> {nb(m["take"])}</p>
-      </article>
-      <figure><img src="{asset("images/case-crypto.webp")}" width="1312" height="422" loading="lazy" alt="{e(m["doc_alt"])}"><figcaption>{nb(m["doc_note"])}</figcaption></figure>
-    </div>
-    <ul class="cases{" one" if len(c["more"]) == 1 else ""}">{more}</ul>
-  </div>
-</section>'''
-
-
 def process(t):
     p = t["process"]
     li = "".join(f'<li><span class="par" aria-hidden="true">§&nbsp;{n}</span><h3>{nb(a)}</h3><p>{nb(b)}</p></li>'
                  for n, (a, b) in enumerate(p["steps"], 1))
-    return f'''<section id="process">
-  <div class="wrap"><h2>{nb(p["h2"])}</h2><ol class="steps">{li}</ol></div>
+    return f'''<section class="dark" id="process">
+  <div class="wrap"><h2>{nb(p["h2"])}</h2><ol class="steps rv">{li}</ol></div>
 </section>'''
 
 
@@ -244,7 +223,7 @@ def alternates():
 def page(t):
     url = SITE["domain"] + t["path"]
     alt = "\n".join(f'<link rel="alternate" hreflang="{l}" href="{u}">' for l, u in alternates())
-    body = "\n\n".join(f(t) for f in (hero, help_, cases, process, about, reviews, contacts))
+    body = "\n\n".join(f(t) for f in (hero, help_, process, about, reviews, contacts))
     return f'''<!DOCTYPE html>
 <html lang="{t["lang"]}">
 <head>

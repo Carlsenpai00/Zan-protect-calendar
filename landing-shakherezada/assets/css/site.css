@@ -71,29 +71,13 @@ h3{font-size:21px;line-height:1.3;letter-spacing:-.01em}
 .small{margin-top:10px;font-size:15px;color:var(--mute)}
 .help-more{display:grid;grid-template-columns:1fr 1fr;gap:20px 56px;margin-top:32px}
 
-/* Разборы дел */
-.case{display:grid;grid-template-columns:1fr 1fr;gap:40px 64px;align-items:center}
-.case article{display:grid;gap:18px}
-.case h3{font-size:26px;line-height:1.2}
-.case-sum{white-space:nowrap;font-size:clamp(38px,4.7vw,66px);line-height:1;font-weight:700;letter-spacing:-.03em;color:var(--blue)}
-.case img{width:100%;background:#fff;padding:clamp(14px,2vw,28px)}
-.case figcaption{margin-top:12px;font-size:15px;color:var(--mute-d)}
-.cases{display:grid;grid-template-columns:1fr 1fr;gap:32px 64px;margin-top:64px}
-.cases li{padding-top:24px;border-top:1px solid var(--line)}
-.cases h3{margin:12px 0}
-.cases li>p:last-child{color:var(--mute-d)}
-.case-n{font-size:36px;line-height:1.1;font-weight:700;letter-spacing:-.02em}
-.cases.one{grid-template-columns:1fr}
-.cases.one li{display:grid;grid-template-columns:1fr 1fr;gap:8px 64px}
-.cases.one .case-n{grid-row:1/3}
-.cases.one h3{margin:0}
-
 /* Три шага */
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:36px 40px}
-.steps li{padding-top:20px;border-top:1px solid var(--rule)}
-.par{font:italic 400 38px/1 var(--serif);color:var(--blue-p)}
+.steps li{padding-top:20px;border-top:1px solid var(--line)}
+.par{font:italic 400 38px/1 var(--serif);color:var(--blue-t)}
 .steps h3{font-size:24px;line-height:1.2;margin:12px 0}
-.steps p,.qa p{color:var(--mute)}
+.steps p{color:var(--mute-d)}
+.qa p{color:var(--mute)}
 
 /* Обо мне */
 .about{display:grid;grid-template-columns:1fr 1fr;gap:32px 64px;align-items:center}
@@ -171,13 +155,11 @@ h3{font-size:21px;line-height:1.3;letter-spacing:-.01em}
   .sign{font-size:18px}
   .lead{font-size:18px}
   h2{margin-bottom:28px}
-  .help li,.help-more,.case,.cases,.cases.one li,.steps,.about,.qa,.contacts{grid-template-columns:minmax(0,1fr)}
+  .help li,.help-more,.steps,.about,.qa,.contacts{grid-template-columns:minmax(0,1fr)}
   .hero-pic{height:600px}
   .hero-copy{padding:40px 32px 40px var(--side);gap:22px}
   .hero .lead{font-size:17px}
   .help li{padding:26px 0}
-  .cases.one .case-n{grid-row:auto}
-  .cases{margin-top:48px}
   .press li{grid-template-columns:1fr}
   .form .btn{width:100%}
   .cookies{right:16px}
