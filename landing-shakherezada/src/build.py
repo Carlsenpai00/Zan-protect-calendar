@@ -115,6 +115,14 @@ def services(t):
 </section>'''
 
 
+def osint(t):
+    o = t["osint"]
+    li = "".join(f"<li><h3>{nb(a)}</h3><p>{nb(b)}</p></li>" for a, b in o["items"])
+    return f'''<section class="grey" id="osint">
+  <div class="wrap"><h2>{nb(o["h2"])}</h2><p class="lead">{nb(o["lead"])}</p><ul class="qa osint">{li}</ul><p class="not">{nb(o["note"])}</p></div>
+</section>'''
+
+
 def process(t):
     p = t["process"]
     li = "".join(f'<li><span class="par" aria-hidden="true">§&nbsp;{n}</span><h3>{nb(a)}</h3><p>{nb(b)}</p></li>'
@@ -228,7 +236,7 @@ def schema(t):
          "alternateName": ["Шехерезада Құралбек", "Шехерезада Куралбек", "Құралбек Шехерезада Жан-Айдарқызы", "Shekherezada Kuralbek"],
          "jobTitle": t["job"], "url": url, "image": d + "/images/portrait-960.webp",
          "worksFor": {"@type": "Organization", "name": "ZAN PROTECT"}, "sameAs": social,
-         "knowsAbout": [x["h3"] for x in t["services"]["items"]]},
+         "knowsAbout": [x["h3"] for x in t["services"]["items"]] + ["OSINT"]},
         {"@type": "FAQPage", "@id": url + "#faq", "inLanguage": t["lang"], "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in t["faq"]["items"]]},
     ]
@@ -246,7 +254,7 @@ def alternates():
 def page(t):
     url = SITE["domain"] + t["path"]
     alt = "\n".join(f'<link rel="alternate" hreflang="{l}" href="{u}">' for l, u in alternates())
-    body = "\n\n".join(f(t) for f in (hero, services, process, about, reviews, contacts))
+    body = "\n\n".join(f(t) for f in (hero, services, osint, process, about, reviews, contacts))
     return f'''<!DOCTYPE html>
 <html lang="{t["lang"]}">
 <head>
