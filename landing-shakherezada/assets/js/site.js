@@ -79,8 +79,7 @@
   var form = $('#lead'), fields = $$('[data-k]', form), done = $('.done', form);
   function valid(f) {
     if (f.type === 'checkbox') return f.checked;
-    var v = f.value.trim();
-    return f.dataset.k === 'contact' ? v.replace(/\D/g, '').length >= 10 : v.length > 0;
+    return f.value.trim().length > 0;
   }
   function mark(f) {
     var ok = valid(f);
