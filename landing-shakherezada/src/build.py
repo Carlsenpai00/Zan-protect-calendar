@@ -1,11 +1,14 @@
-"""Сборка лендинга: src/*.json -> index.html, kz/index.html, en/index.html, sitemap.xml.
+"""Сборка сайта: src/*.json и src/articles/*.md -> главные страницы, статьи, 404.html, sitemap.xml.
 
 Запуск из любой папки:  python src/build.py
 Тексты правятся в ru.json, kk.json и en.json, ссылки, отзывы и счётчики в site.json.
+Статьи лежат в articles/<адрес>.<язык>.md, формат описан в README.
 """
 import hashlib
 import json
 import re
+import shutil
+from datetime import date
 from html import escape as e
 from pathlib import Path
 from urllib.parse import quote
@@ -60,24 +63,33 @@ def anchor(t):
     return "" if t["lang"] == "ru" else "#" + t["lang"]
 
 
-def langs(t):
+def langs(t, urls=None):
+    """urls: адреса этой же страницы на других языках. Чего нет, ведёт на главную того языка."""
     row = "".join(
-        f'<a href="{p}" hreflang="{l}" lang="{l}"{" aria-current=true" if t["lang"] == l else ""}>{n}</a>'
+        f'<a href="{(urls or {}).get(l, p)}" hreflang="{l}" lang="{l}"{" aria-current=true" if t["lang"] == l else ""}>{n}</a>'
         for p, l, n in (("/", "ru", "RU"), ("/kz/", "kk", "KZ"), ("/en/", "en", "EN")))
     return f'<div class="langs" role="group" aria-label="{t["lang_label"]}">{row}</div>'
 
 
-def header(t):
-    nav = "".join(f'<li><a href="#{i}">{n}</a></li>' for i, n in t["nav"])
+def nav_items(t, home):
+    """Пункты меню. Статьи стоят перед контактами и появляются, когда на этом языке есть хотя бы одна."""
+    rows = [(("" if home else t["path"]) + "#" + i, n) for i, n in t["nav"]]
+    if ARTICLES[t["lang"]]:
+        rows.insert(-1, (list_url(t["lang"]), t["articles"]["nav"]))
+    return "".join(f'<li><a href="{u}">{n}</a></li>' for u, n in rows)
+
+
+def header(t, urls=None, home=True):
+    nav = nav_items(t, home)
     return f'''<header class="top">
   <div class="wrap top-in">
     <a class="logo" href="{t["path"]}">{sign(t)}</a>
     <nav class="nav" aria-label="{t["menu"]}"><ul>{nav}</ul></nav>
-    <div class="top-act">{langs(t)}{wa_btn(t, "btn btn-line btn-s top-wa", "WhatsApp")}</div>
+    <div class="top-act">{langs(t, urls)}{wa_btn(t, "btn btn-line btn-s top-wa", "WhatsApp")}</div>
     <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="{t["menu"]}">{icon("list", "ico i-open")}{icon("x", "ico i-close")}</button>
   </div>
   <div class="menu" id="menu" hidden>
-    <div class="wrap"><ul>{nav}</ul>{langs(t)}<div class="menu-act">{wa_btn(t)}{tel_btn(t)}</div></div>
+    <div class="wrap"><ul>{nav}</ul>{langs(t, urls)}<div class="menu-act">{wa_btn(t)}{tel_btn(t)}</div></div>
   </div>
 </header>'''
 
@@ -101,16 +113,18 @@ def hero(t):
 def services(t):
     s = t["services"]
 
-    def item(x):
+    def item(n, x):
         rows = "".join(f"<li>{nb(r)}</li>" for r in x["list"])
         url = wa(f'{t["wa_topic"]} «{x["h3"]}».' if t["lang"] != "en" else f'{t["wa_topic"]} “{x["h3"]}”.')
         ask = f'<a class="ask" href="{e(url)}" target="_blank" rel="noopener" data-goal="whatsapp" aria-label="{t["wa_ask"]}: {e(x["h3"])}">{t["wa_ask"]}</a>'
+        read = "".join(f'<li><a href="{a["url"]}">{nb(a["title"])}</a></li>' for a in ARTICLES[t["lang"]] if a["service"] == n)
+        read = f'<div class="read"><p class="small">{t["articles"]["nav"]}</p><ul>{read}</ul></div>' if read else ""
         return (f'<li><div><h3>{nb(x["h3"])}</h3><p class="small">{nb(x["who"])}</p></div>'
-                f'<div><p>{nb(x["text"])}</p><ul class="does">{rows}</ul>{ask}</div></li>')
+                f'<div><p>{nb(x["text"])}</p><ul class="does">{rows}</ul>{ask}{read}</div></li>')
 
     return f'''<section id="services">
   <div class="wrap"><h2>{nb(s["h2"])}</h2><p class="lead">{nb(s["lead"])}</p>
-  <ul class="services">{"".join(map(item, s["items"]))}</ul>
+  <ul class="services">{"".join(item(n, x) for n, x in enumerate(s["items"], 1))}</ul>
   <p class="not"><b>{s["no"][0]}</b> {nb(s["no"][1])}</p></div>
 </section>'''
 
@@ -235,31 +249,34 @@ def schema(t):
     return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/")
 
 
-PAGES = {"/": "ru", "/kz/": "kk", "/en/": "en"}
 
 
-def alternates():
-    d = SITE["domain"]
-    return [("ru-KZ", d + "/"), ("kk-KZ", d + "/kz/"), ("en", d + "/en/"), ("x-default", d + "/")]
+def alternates(urls):
+    """hreflang для страницы, у которой есть переводы. Одна версия в пометках не нуждается."""
+    if len(urls) < 2:
+        return []
+    rows = [(code, SITE["domain"] + urls[l]) for l, code in (("ru", "ru-KZ"), ("kk", "kk-KZ"), ("en", "en")) if l in urls]
+    return rows + [("x-default", SITE["domain"] + (urls.get("ru") or next(iter(urls.values()))))]
 
 
-def page(t):
-    url = SITE["domain"] + t["path"]
-    alt = "\n".join(f'<link rel="alternate" hreflang="{l}" href="{u}">' for l, u in alternates())
-    body = "\n\n".join(f(t) for f in (hero, services, process, about, reviews, contacts))
+def page(t, body, *, path, title, description, ld, urls=None, og_type="website", index=True, home=False):
+    """Общий каркас: шапка, подвал и метатеги одинаковы у главной, статей и страницы 404."""
+    url = SITE["domain"] + path
+    alt = "\n".join(f'<link rel="alternate" hreflang="{l}" href="{u}">' for l, u in alternates(urls or {}))
+    seo = f'<link rel="canonical" href="{url}">\n{alt}' if index else '<meta name="robots" content="noindex">'
+    ld = f'<script type="application/ld+json">{ld}</script>' if ld else ""
     return f'''<!DOCTYPE html>
 <html lang="{t["lang"]}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{e(t["title"])}</title>
-<meta name="description" content="{e(t["description"])}">
-<link rel="canonical" href="{url}">
-{alt}
-<meta property="og:type" content="website">
+<title>{e(title)}</title>
+<meta name="description" content="{e(description)}">
+{seo}
+<meta property="og:type" content="{og_type}">
 <meta property="og:url" content="{url}">
-<meta property="og:title" content="{e(t["title"])}">
-<meta property="og:description" content="{e(t["description"])}">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(description)}">
 <meta property="og:image" content="{SITE["domain"]}{asset(og(t))}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -273,11 +290,11 @@ def page(t):
 <link rel="stylesheet" href="{asset("assets/css/fonts.css")}">
 <link rel="stylesheet" href="{asset("assets/css/site.css")}">
 <script>document.documentElement.className = "js"</script>
-<script type="application/ld+json">{schema(t)}</script>
+{ld}
 </head>
 <body>
 <a class="skip" href="#main">{t["skip"]}</a>
-{header(t)}
+{header(t, urls, home)}
 <main id="main">
 {body}
 </main>
@@ -289,22 +306,193 @@ def page(t):
 '''
 
 
+def home_page(t):
+    body = "\n\n".join(f(t) for f in (hero, services, process, fresh, about, reviews, contacts) if f(t))
+    return page(t, body, path=t["path"], title=t["title"], description=t["description"], ld=schema(t), urls=HOME, home=True)
+
+
+# ── Статьи ──
+
+def list_url(lang):
+    return HOME[lang] + "articles/"
+
+
+def load_articles():
+    """articles/<адрес>.<язык>.md: шапка «ключ: значение» между --- и текст. Свежие первыми."""
+    out = {l: [] for l in HOME}
+    for f in sorted((SRC / "articles").glob("*.md")):
+        slug, lang = f.stem.rsplit(".", 1)
+        _, head, text = f.read_text("utf-8").split("---\n", 2)
+        a = dict(row.split(": ", 1) for row in head.strip().splitlines())
+        a.update(slug=slug, lang=lang, text=text.strip(), url=f"{list_url(lang)}{slug}/", service=int(a.get("service", 0)))
+        a.setdefault("updated", a["published"])
+        out[lang].append(a)
+    for rows in out.values():
+        rows.sort(key=lambda a: a["published"], reverse=True)
+    return out
+
+
+def translations(slug):
+    return {l: a["url"] for l, rows in ARTICLES.items() for a in rows if a["slug"] == slug}
+
+
+def day(t, iso):
+    d, s = date.fromisoformat(iso), t["articles"]
+    text = s["date"].format(d=d.day, m=s["months"][d.month - 1], y=d.year).replace(" ", "\u00a0")
+    return f'<time datetime="{iso}">{text}</time>'
+
+
+def inline(text):
+    text = re.sub(r"(?<!\w)((?:[Сс]т|п|№)\.?) (?=\d)", "\\1\u00a0", nb(text))
+    text = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", text)
+    return re.sub(r"\[(.+?)\]\((https?://[^)\s]+)\)", r'<a href="\2" target="_blank" rel="noopener">\1</a>', text)
+
+
+def markdown(text):
+    """Только то, что нужно статьям: ## и ###, абзацы, списки, цитаты, таблицы, **жирный**, [ссылки](https://…)."""
+    out, toc = [], []
+    for block in re.split(r"\n\s*\n", text):
+        rows = block.strip().splitlines()
+        first = rows[0]
+        if first.startswith("## "):
+            toc.append(first[3:])
+            out.append(f'<h2 id="p{len(toc)}">{inline(first[3:])}</h2>')
+        elif first.startswith("### "):
+            out.append(f"<h3>{inline(first[4:])}</h3>")
+        elif first.startswith("- "):
+            out.append("<ul>" + "".join(f"<li>{inline(r[2:])}</li>" for r in rows) + "</ul>")
+        elif re.match(r"\d+\. ", first):
+            out.append("<ol>" + "".join(f'<li>{inline(r.split(". ", 1)[1])}</li>' for r in rows) + "</ol>")
+        elif first.startswith("> "):
+            out.append(f'<blockquote><p>{inline(" ".join(r[2:] for r in rows))}</p></blockquote>')
+        elif first.startswith("|"):
+            cells = [[inline(c.strip()) for c in r.strip().strip("|").split("|")] for r in rows if not re.fullmatch(r"[|\s:-]+", r)]
+            head = "".join(f'<th scope="col">{c}</th>' for c in cells[0])
+            body = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in cells[1:])
+            out.append(f'<div class="tbl"><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>')
+        else:
+            out.append(f'<p>{inline(" ".join(rows))}</p>')
+    return "\n".join(out), toc
+
+
+def cards(t, rows, tag="h3"):
+    return '<ul class="posts">' + "".join(
+        f'<li><p class="small">{day(t, a["published"])}</p><div><{tag}><a href="{a["url"]}">{inline(a["title"])}</a></{tag}><p>{inline(a["summary"])}</p></div></li>'
+        for a in rows) + "</ul>"
+
+
+def fresh(t):
+    s, rows = t["articles"], ARTICLES[t["lang"]]
+    if not rows:
+        return ""
+    more = f'<p><a class="ask" href="{list_url(t["lang"])}">{s["all"]}</a></p>' if len(rows) > 3 else ""
+    return f'''<section id="articles">
+  <div class="wrap"><h2>{s["h1"]}</h2>{cards(t, rows[:3])}{more}</div>
+</section>'''
+
+
+def ld_json(*graph):
+    return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/")
+
+
+def crumbs(*rows):
+    return {"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": n, "name": name, "item": SITE["domain"] + url} for n, (name, url) in enumerate(rows, 1)]}
+
+
+def list_page(t):
+    s, rows, path = t["articles"], ARTICLES[t["lang"]], list_url(t["lang"])
+    body = f'''<section class="dark head"><div class="wrap"><h1>{s["h1"]}</h1><p class="lead">{nb(s["lead"])}</p></div></section>
+<section><div class="wrap">{cards(t, rows, "h2")}</div></section>'''
+    return page(t, body, path=path, title=s["title"], description=s["description"],
+                ld=ld_json(crumbs((s["home"], t["path"]), (s["h1"], path))),
+                urls={l: list_url(l) for l in HOME if ARTICLES[l]})
+
+
+def article_page(t, a):
+    s, d = t["articles"], SITE["domain"]
+    text, toc = markdown(a["text"])
+    toc = "".join(f'<li><a href="#p{n}">{inline(h)}</a></li>' for n, h in enumerate(toc, 1))
+    upd = f', {s["updated"]} {day(t, a["updated"])}' if a["updated"] != a["published"] else ""
+    ask = (f'<a class="btn" href="{e(wa(s["wa"].format(a["title"])))}" target="_blank" rel="noopener" data-goal="whatsapp">'
+           f'{icon("whatsapp-logo")}<span>{t["discuss"]}</span></a>')
+    rest = [x for x in ARTICLES[t["lang"]] if x is not a]
+    rest = sorted(rest, key=lambda x: x["service"] != a["service"])[:3]
+    more = f'<section><div class="wrap"><h2>{s["more"]}</h2>{cards(t, rest)}</div></section>' if rest else ""
+    person = f'<a href="{t["path"]}#about">{" ".join(t["sign"])}</a>'
+    body = f'''<article>
+<header class="dark head"><div class="wrap">
+  <p><a href="{list_url(t["lang"])}">{s["h1"]}</a></p>
+  <h1>{inline(a["title"])}</h1>
+  <p class="by"><img src="{asset("images/portrait-640.webp")}" width="640" height="804" alt=""><span>{person}, {t["job"].lower()}<br>{day(t, a["published"])}{upd}</span></p>
+</div></header>
+<div class="wrap post">
+  <nav class="toc" aria-label="{s["toc"]}"><p>{s["toc"]}</p><ol>{toc}</ol></nav>
+  <div class="text">
+{text}
+<p class="small">{s["checked"]}: {day(t, a["checked"])}. {nb(s["note"])}</p>
+  </div>
+</div>
+</article>
+<section class="dark"><div class="wrap"><h2>{s["ask_h"]}</h2><p class="lead">{nb(s["ask"])}</p>{ask}</div></section>
+{more}'''
+    ld = ld_json(
+        {"@type": "BlogPosting", "headline": a["title"], "description": a["description"], "inLanguage": t["lang"],
+         "url": d + a["url"], "mainEntityOfPage": d + a["url"], "image": d + "/" + og(t),
+         "datePublished": a["published"], "dateModified": a["updated"],
+         "author": {"@type": "Person", "@id": d + "/#person", "name": " ".join(t["sign"]), "jobTitle": t["job"], "url": d + t["path"],
+                    "sameAs": [SITE["instagram"], SITE["threads"]]}},
+        crumbs((s["home"], t["path"]), (s["h1"], list_url(t["lang"])), (a["title"], a["url"])))
+    return page(t, body, path=a["url"], title=f'{a["title"]} | {t["title"].split(":")[0]}', description=a["description"],
+                ld=ld, urls=translations(a["slug"]), og_type="article")
+
+
+def not_found(texts):
+    """Одна страница на все языки: Caddy отдаёт её с кодом 404 на любой неверный адрес."""
+    ru = texts["ru"]
+    also = "".join(f'<li lang="{l}">{nb(t["not_found"]["h1"])}. <a href="{t["path"]}">{t["not_found"]["btn"]}</a></li>'
+                   for l, t in texts.items() if l != "ru")
+    n = ru["not_found"]
+    posts = f'<a class="btn btn-line" href="{list_url("ru")}">{ru["articles"]["nav"]}</a>' if ARTICLES["ru"] else ""
+    body = (f'<section class="dark head"><div class="wrap"><h1>{n["h1"]}</h1><p class="lead">{nb(n["text"])}</p>'
+            f'<p class="acts"><a class="btn" href="/">{n["btn"]}</a>{posts}</p><ul class="also">{also}</ul></div></section>')
+    return page(ru, body, path="/404.html", title=n["h1"], description=n["text"], ld="", index=False)
+
+
 def sitemap():
-    links = "".join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{u}"/>' for l, u in alternates())
-    rows = "".join(f'  <url><loc>{SITE["domain"]}{p}</loc><lastmod>{SITE["lastmod"]}</lastmod>{links if p in PAGES else ""}</url>\n'
-                   for p in (*PAGES, "/privacy.html", "/terms.html"))
+    def row(url, mod, urls=None):
+        links = "".join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{u}"/>' for l, u in alternates(urls or {}))
+        return f'  <url><loc>{SITE["domain"]}{url}</loc><lastmod>{mod}</lastmod>{links}</url>\n'
+
+    lists = {l: list_url(l) for l in HOME if ARTICLES[l]}
+    newest = {l: max(a["updated"] for a in ARTICLES[l]) for l in lists}
+    rows = [row(p, max(SITE["lastmod"], newest.get(l, "")), HOME) for l, p in HOME.items()]
+    rows += [row(p, newest[l], lists) for l, p in lists.items()]
+    rows += [row(a["url"], a["updated"], translations(a["slug"])) for l in HOME for a in ARTICLES[l]]
+    rows += [row(p, SITE["lastmod"]) for p in ("/privacy.html", "/terms.html")]
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
-            f'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n{rows}</urlset>\n')
+            f'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n{"".join(rows)}</urlset>\n')
 
 
 def write(path, text):
     out = ROOT / path
-    out.parent.mkdir(exist_ok=True)
+    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(text, "utf-8", newline="\n")
     print(f"{path}: {len(text.encode()) // 1024} КБ")
 
 
+HOME = {"ru": "/", "kk": "/kz/", "en": "/en/"}
+ARTICLES = load_articles()
+
 if __name__ == "__main__":
-    for path, lang in PAGES.items():
-        write(path[1:] + "index.html", page(json.loads((SRC / f"{lang}.json").read_text("utf-8"))))
+    texts = {l: json.loads((SRC / f"{l}.json").read_text("utf-8")) for l in HOME}
+    for lang, t in texts.items():
+        write(HOME[lang][1:] + "index.html", home_page(t))
+        # папка статей собирается заново, чтобы снятая статья не осталась на сайте
+        shutil.rmtree(ROOT / list_url(lang)[1:], ignore_errors=True)
+        if ARTICLES[lang]:
+            write(list_url(lang)[1:] + "index.html", list_page(t))
+        for a in ARTICLES[lang]:
+            write(a["url"][1:] + "index.html", article_page(t, a))
+    write("404.html", not_found(texts))
     write("sitemap.xml", sitemap())

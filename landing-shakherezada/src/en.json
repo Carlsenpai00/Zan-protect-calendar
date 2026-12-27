@@ -244,5 +244,43 @@
     "no": "Decline"
   },
   "country": "Republic of Kazakhstan",
-  "job": "Litigation lawyer"
+  "job": "Litigation lawyer",
+  "articles": {
+    "nav": "Articles",
+    "h1": "Articles",
+    "lead": "What can be done in a dispute in Kazakhstan and in what order: debts, contracts, digital assets.",
+    "title": "Articles by a litigation lawyer in Kazakhstan | Shekherezada Kuralbek",
+    "description": "Practical articles on Kazakhstan law: debt recovery, business disputes, digital assets. By litigation lawyer Shekherezada Kuralbek.",
+    "updated": "updated",
+    "checked": "Provisions checked on adilet.zan.kz",
+    "toc": "Contents",
+    "more": "More articles",
+    "all": "All articles",
+    "one": "Article",
+    "ask_h": "In a similar situation?",
+    "ask": "Tell me what the dispute is about, the amount and the stage. I will read it and reply whether I can help.",
+    "wa": "Hello, Shekherezada! I am writing about the article “{}”.",
+    "note": "This article is for information only and does not replace advice on a specific case.",
+    "home": "Home",
+    "months": [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
+    ],
+    "date": "{d} {m} {y}"
+  },
+  "not_found": {
+    "h1": "Page not found",
+    "text": "The address may be mistyped, or the page has moved.",
+    "btn": "Go to the home page"
+  }
 }
