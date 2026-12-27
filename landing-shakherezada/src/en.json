@@ -124,6 +124,29 @@
       "family, inheritance, employment and housing disputes, road accident or social benefit cases."
     ]
   },
+  "osint": {
+    "h2": "OSINT in litigation",
+    "lead": "OSINT means searching and checking open sources. My main work is in court, and OSINT helps me prepare the case better.",
+    "items": [
+      [
+        "What the debtor owns",
+        "I look for traces of assets and businesses. This helps to see whether the money can realistically be recovered before a claim is filed."
+      ],
+      [
+        "Who they are connected to",
+        "I look at companies, participants and directors to see who is really behind the deal."
+      ],
+      [
+        "What they have said in public",
+        "Websites, listings and posts sometimes differ from what the other side writes to the court."
+      ],
+      [
+        "Who you are trusting with money",
+        "I check a partner or borrower before the contract is signed, so that there is no dispute at all."
+      ]
+    ],
+    "note": "Lawful methods only: no hacking, surveillance or purchased databases."
+  },
   "process": {
     "h2": "Analysis first, then the case",
     "steps": [
