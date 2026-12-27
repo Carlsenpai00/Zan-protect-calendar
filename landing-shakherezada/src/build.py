@@ -132,7 +132,7 @@ def process(t):
 
 def about(t):
     a, src = t["about"], SITE["about_photo"]
-    pic = f'<img src="{asset(src)}" width="923" height="692" loading="lazy" alt="{a["alt"]}">' if src else ""
+    pic = f'<img src="{asset(src)}" width="820" height="615" loading="lazy" alt="{a["alt"]}">' if src else ""
     head = f'<h2>{a["h2"]}</h2>'
     press = "".join(f"<li><span>{nb(x)}</span>{ext(u, nb(n), '')}</li>" for x, n, u in a["press"])
     return f'''<section class="grey" id="about">
