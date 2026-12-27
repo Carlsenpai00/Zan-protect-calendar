@@ -96,7 +96,7 @@ h3{font-size:21px;line-height:1.3;letter-spacing:-.01em}
 .steps p,.qa p{color:var(--mute)}
 
 /* Обо мне */
-.about{display:grid;grid-template-columns:1fr 1fr;gap:32px 64px;align-items:start}
+.about{display:grid;grid-template-columns:1fr 1fr;gap:32px 64px;align-items:center}
 .about>img{width:100%;aspect-ratio:4/3;object-fit:cover}
 .about>h2{margin:0}
 .about div h2{margin-bottom:22px}

@@ -39,8 +39,8 @@ python src/build.py
 
 ### Второе фото
 
-Положите снимок в `images/` и впишите путь в `about_photo` в `src/site.json`,
-например `images/about.webp`. Он встанет в блок «Обо мне».
+Снимок для «Обо мне» лежит в `images/about.webp` (4:3), путь записан в `about_photo`
+в `src/site.json`. Если путь пустой, блок остаётся без фото.
 
 ### Аналитика
 
