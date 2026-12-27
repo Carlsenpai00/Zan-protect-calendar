@@ -1,0 +1,248 @@
+{
+  "lang": "en",
+  "path": "/en/",
+  "sign": [
+    "Shekherezada",
+    "Kuralbek"
+  ],
+  "og_locale": "en_US",
+  "title": "Shekherezada Kuralbek: litigation lawyer for business and investors | Almaty, Shymkent",
+  "description": "Litigation lawyer in Kazakhstan for business and investors: large debts, contract and cross-border disputes, digital assets, settlements. Offices in Almaty and Shymkent.",
+  "skip": "Skip to content",
+  "menu": "Menu",
+  "lang_label": "Site language",
+  "nav": [
+    [
+      "services",
+      "Services"
+    ],
+    [
+      "process",
+      "How I work"
+    ],
+    [
+      "about",
+      "About"
+    ],
+    [
+      "contacts",
+      "Contacts"
+    ]
+  ],
+  "discuss": "Message on WhatsApp",
+  "call": "Call",
+  "wa_text": "Hello, Shekherezada! I would like to discuss a case.",
+  "wa_topic": "Hello, Shekherezada! My question is about",
+  "wa_ask": "Discuss on WhatsApp",
+  "hero": {
+    "h1": "Litigation lawyer for business and investors",
+    "text": "I handle disputes over large debts, contracts and digital assets in Kazakhstan. First I study the documents and the other side, then I tell you whether it is worth going to court.",
+    "note": "Tell me what the dispute is about, the amount and the stage. Almaty and Shymkent, courts across Kazakhstan.",
+    "alt": "Shekherezada Kuralbek, litigation lawyer"
+  },
+  "services": {
+    "h2": "What I do",
+    "lead": "My main work is litigation. Digital assets, data protection and business support are separate practice areas.",
+    "items": [
+      {
+        "h3": "Recovery of large debts",
+        "who": "For investors, companies and private lenders",
+        "text": "You lent money to a business or a person and it is not being paid back. I check the contract, promissory notes and messages and look for the debtor's assets. If going to court makes sense, I run the case until the judgment is enforced.",
+        "list": [
+          "Investor loans and debts under promissory notes",
+          "Claims against guarantors",
+          "Recovery of damages",
+          "Tracing the debtor's assets by lawful means",
+          "Demand letter, claim and representation in court",
+          "Enforcement of the judgment"
+        ]
+      },
+      {
+        "h3": "Business disputes",
+        "who": "For companies, LLP participants and entrepreneurs",
+        "text": "A counterparty or partner has broken a contract, or the dispute is with a state body. I look at how you can prove it and what the other side will say in court. I start with a demand letter, then file a claim.",
+        "list": [
+          "Disputes under supply and service contracts",
+          "Disputes between LLP participants",
+          "Property disputes",
+          "Cross-border disputes with foreign parties",
+          "Disputes with state bodies under Kazakhstan's administrative procedure code",
+          "Appeals"
+        ]
+      },
+      {
+        "h3": "Digital assets",
+        "who": "For sellers and buyers, exchanges and IT companies",
+        "text": "I handle disputes over transactions and help businesses operate within the law. In court I match every payment to its order and transfer, which shows whether the seller performed the deal.",
+        "list": [
+          "Defence against claims brought against sellers of digital assets",
+          "Disputes with providers and counterparties",
+          "Support in obtaining a licence from the National Bank of Kazakhstan",
+          "Tax questions on transactions",
+          "Legal assessment of tokenisation"
+        ]
+      },
+      {
+        "h3": "Cybersecurity and personal data",
+        "who": "For companies that hold client data and for people affected by a leak",
+        "text": "I help put the documents in order before an inspection. If a leak has already happened, I tell you what to do and in what order.",
+        "list": [
+          "Digital Code requirements for business",
+          "Personal data policies and documents",
+          "Defence in inspections and against fines",
+          "Steps after a data leak",
+          "Compensation for those affected",
+          "Reports of digital crimes and support with them"
+        ]
+      },
+      {
+        "h3": "Settlement instead of court",
+        "who": "For those who would rather get the money back than litigate for a long time",
+        "text": "I draft the agreement so that it can be enforced if the other side fails to pay again.",
+        "list": [
+          "Negotiations and demand letters",
+          "Mediation",
+          "Settlement agreements",
+          "Debt repayment by instalments"
+        ]
+      },
+      {
+        "h3": "Business support",
+        "who": "For LLPs, individual entrepreneurs and IT companies",
+        "text": "I take on a company's day-to-day legal questions, so that a dispute does not start because of a weak contract.",
+        "list": [
+          "Drafting and reviewing contracts",
+          "Demand letters and responses",
+          "Changes to LLPs and individual entrepreneurs",
+          "Support for IT companies",
+          "Ongoing legal services on a retainer"
+        ]
+      }
+    ],
+    "no": [
+      "I do not take:",
+      "family and employment cases, road accidents."
+    ]
+  },
+  "process": {
+    "h2": "Analysis first, then the case",
+    "steps": [
+      [
+        "You send the documents",
+        "The contract, promissory notes, messages, court decisions if there are any. Everything is confidential."
+      ],
+      [
+        "I study the case and the other side",
+        "Evidence, deadlines, assets and weak points, including through open sources."
+      ],
+      [
+        "You see every scenario",
+        "Including the bad ones. Then we decide whether I take the case. Payment: an advance and a success fee."
+      ]
+    ]
+  },
+  "about": {
+    "h2": "About me",
+    "alt": "Shekherezada Kuralbek giving a lecture on digital security to an audience",
+    "text": "Shekherezada Kuralbek. Litigation lawyer, co-founder and CEO of the law firm ZAN PROTECT.",
+    "more": "Master's degree in legal support of national security, Moscow. I lecture at Al-Farabi Kazakh National University and Kunaev University and speak to entrepreneurs and civil servants.",
+    "press": [
+      [
+        "El.kz",
+        "On mass claims against people in Kazakhstan who sold cryptocurrency, in Russian",
+        "https://el.kz/ru/o-massovyh-iskah-protiv-kazahstantsev-razovo-prodavavshih-kriptovalyutu-rasskazali-yuristy_400051051/"
+      ],
+      [
+        "Obyektiv Vostok",
+        "Why scammers know more about you than you think, in Russian",
+        "https://obvk.kz/posts/cifrovaa-gigiena-pocemu-mosenniki-znaut-o-vas-bol"
+      ],
+      [
+        "SKMA, Shymkent",
+        "Lecture on digital security and money mules, in Russian",
+        "https://skma.edu.kz/ru/news/tsifrovaya-bezopasnost-i-dropperstvo"
+      ]
+    ]
+  },
+  "reviews": {
+    "h2": "Client reviews",
+    "score": "5.0",
+    "text": "for ZAN PROTECT on 2GIS, 147 reviews.",
+    "btn": "Read the reviews"
+  },
+  "faq": {
+    "h2": "The essentials",
+    "items": [
+      [
+        "How much does it cost?",
+        "An advance and a success fee. I name the amount after studying the documents."
+      ],
+      [
+        "Do you guarantee the result?",
+        "No, the court decides. I guarantee my work and an honest forecast."
+      ],
+      [
+        "I am in another city. Will you take the case?",
+        "Yes. I handle cases in other cities remotely."
+      ],
+      [
+        "Who will know about my case?",
+        "No one. Everything you tell me and send me stays between us."
+      ]
+    ]
+  },
+  "contacts": {
+    "h2": "Tell me what happened",
+    "text": "I will read it and reply whether I can help. You can attach documents right in WhatsApp.",
+    "f_issue": "What it is about",
+    "f_issue_ph": "Who owes whom, for what, and what has been done so far",
+    "f_sum": "Amount in dispute",
+    "f_choose": "Select",
+    "sums": [
+      "up to ₸10 million",
+      "₸10–50 million",
+      "over ₸50 million",
+      "not a monetary dispute"
+    ],
+    "send": "Continue on WhatsApp",
+    "consent": "I consent to the processing of my personal data under the <a href=\"/privacy.html#en\" target=\"_blank\">privacy policy</a>",
+    "e_issue": "Describe the situation in at least a couple of words.",
+    "e_sum": "Select the amount in dispute.",
+    "e_consent": "The request cannot be sent without consent.",
+    "ok": "WhatsApp has opened with the text of your request. Press Send there and attach the documents.",
+    "retry": "Open WhatsApp again",
+    "msg_head": "Request from digital-lawyer.kz (English)",
+    "msg_src": "Source",
+    "offices": [
+      [
+        "Almaty",
+        "103/1 Timiryazev St.",
+        "gis_almaty"
+      ],
+      [
+        "Shymkent",
+        "75a Tolstoy St., 2nd floor",
+        "gis_shymkent"
+      ]
+    ],
+    "map": "Open in 2GIS",
+    "hours": [
+      "Mon–Fri 9:00–19:00",
+      "Sat 10:00–15:00"
+    ],
+    "hint": "A chat will open with the text ready, you only need to press Send."
+  },
+  "footer": {
+    "text": "Shekherezada Kuralbek · litigation lawyer · CEO of ZAN PROTECT · Almaty · Shymkent",
+    "copy": "© 2026 Shekherezada Kuralbek",
+    "privacy": "Privacy policy",
+    "terms": "Terms of use (in Russian)"
+  },
+  "cookies": {
+    "text": "The site counts visits and clicks to see where requests come from. Turn the counter on?",
+    "yes": "Allow",
+    "no": "Decline"
+  },
+  "country": "Republic of Kazakhstan",
+  "job": "Litigation lawyer"
+}

@@ -1,7 +1,7 @@
-"""Сборка лендинга: src/*.json -> index.html, kz/index.html, sitemap.xml.
+"""Сборка лендинга: src/*.json -> index.html, kz/index.html, en/index.html, sitemap.xml.
 
 Запуск из любой папки:  python src/build.py
-Тексты правятся в ru.json и kk.json, ссылки, отзывы и счётчики в site.json.
+Тексты правятся в ru.json, kk.json и en.json, ссылки, отзывы и счётчики в site.json.
 """
 import hashlib
 import json
@@ -28,17 +28,18 @@ def icon(name, cls="ico"):
 
 def nb(text):
     """Экранирование и неразрывные пробелы: короткие предлоги, суммы, номера."""
-    text = e(text, quote=False).replace("ZAN PROTECT", "ZAN\u00a0PROTECT").replace("Жан-А", "Жан-\u2060А")
+    text = e(text, quote=False).replace("ZAN PROTECT", "ZAN\u00a0PROTECT").replace("Жан-А", "Жан-\u2060А").replace("IT-", "IT-\u2060")
     text = re.sub(r"(?<![\w-])([А-Яа-яЁё]{1,2}) (?=\S)", "\\1\u00a0", text)
     return re.sub(r"(\d) (?=млн|₸|офис|кеңсе|отзыв|пікір)|(?<=млн) (?=₸)", lambda m: (m[1] or "") + "\u00a0", text)
 
 
-def wa(t):
-    return f"https://wa.me/{SITE['whatsapp']}?text={quote(t['wa_text'])}"
+def wa(text):
+    return f"https://wa.me/{SITE['whatsapp']}?text={quote(text)}"
 
 
-def wa_btn(t, cls="btn"):
-    return f'<a class="{cls}" href="{e(wa(t))}" target="_blank" rel="noopener" data-goal="whatsapp">{t["discuss"]}</a>'
+def wa_btn(t, cls="btn", label=None):
+    return (f'<a class="{cls}" href="{e(wa(t["wa_text"]))}" target="_blank" rel="noopener" data-goal="whatsapp" aria-label="{t["discuss"]}">'
+            f'{icon("whatsapp-logo")}<span>{label or t["discuss"]}</span></a>')
 
 
 def tel_btn(t, cls="btn btn-line"):
@@ -50,13 +51,19 @@ def ext(url, body, cls="link", goal=None):
     return f'<a class="{cls}" href="{e(url)}" target="_blank" rel="noopener"{g}>{body}</a>'
 
 
-SIGN = '<span class="sign"><b>Шехерезада</b> <em>Құралбек</em></span>'
+def sign(t):
+    return '<span class="sign"><b>{}</b> <em>{}</em></span>'.format(*t["sign"])
+
+
+def anchor(t):
+    """Политика открывается на языке страницы. Условия есть только на русском и казахском."""
+    return "" if t["lang"] == "ru" else "#" + t["lang"]
 
 
 def langs(t):
     row = "".join(
         f'<a href="{p}" hreflang="{l}" lang="{l}"{" aria-current=true" if t["lang"] == l else ""}>{n}</a>'
-        for p, l, n in (("/", "ru", "RU"), ("/kz/", "kk", "KZ")))
+        for p, l, n in (("/", "ru", "RU"), ("/kz/", "kk", "KZ"), ("/en/", "en", "EN")))
     return f'<div class="langs" role="group" aria-label="{t["lang_label"]}">{row}</div>'
 
 
@@ -64,9 +71,9 @@ def header(t):
     nav = "".join(f'<li><a href="#{i}">{n}</a></li>' for i, n in t["nav"])
     return f'''<header class="top">
   <div class="wrap top-in">
-    <a class="logo" href="{t["path"]}">{SIGN}</a>
+    <a class="logo" href="{t["path"]}">{sign(t)}</a>
     <nav class="nav" aria-label="{t["menu"]}"><ul>{nav}</ul></nav>
-    <div class="top-act">{langs(t)}</div>
+    <div class="top-act">{langs(t)}{wa_btn(t, "btn btn-line btn-s top-wa", "WhatsApp")}</div>
     <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="{t["menu"]}">{icon("list", "ico i-open")}{icon("x", "ico i-close")}</button>
   </div>
   <div class="menu" id="menu" hidden>
@@ -79,24 +86,32 @@ def hero(t):
     h = t["hero"]
     srcset = ", ".join(f'{asset(f"images/portrait-{w}.webp")} {w}w' for w in (640, 960, 1290))
     return f'''<section class="hero" id="top">
-  <div class="hero-copy">
-    <h1>{nb(h["h1"])}</h1>
-    <p class="lead">{nb(h["text"])}</p>
-    {wa_btn(t)}
-    <p class="note">{nb(h["note"])}</p>
-  </div>
-  <div class="hero-pic">
-    <img src="{asset("images/portrait-960.webp")}" srcset="{srcset}" sizes="(max-width: 860px) 100vw, 48vw" width="1290" height="1620" alt="{h["alt"]}" fetchpriority="high">
+  <div class="wrap hero-in">
+    <div class="hero-copy">
+      <h1>{nb(h["h1"])}</h1>
+      <p class="lead">{nb(h["text"])}</p>
+      {wa_btn(t)}
+      <p class="note">{nb(h["note"])}</p>
+    </div>
+    <img class="hero-pic" src="{asset("images/portrait-960.webp")}" srcset="{srcset}" sizes="(max-width: 680px) 100vw, 400px" width="1290" height="1620" alt="{h["alt"]}" fetchpriority="high">
   </div>
 </section>'''
 
 
-def help_(t):
-    h = t["help"]
-    li = "".join(f'<li><h3>{nb(a)}</h3><div><p>{nb(b)}</p><p class="small">{nb(c)}</p></div></li>' for a, b, c in h["items"])
-    more = "".join(f"<p><b>{a}</b> {nb(b)}</p>" for a, b in h["more"])
-    return f'''<section id="help">
-  <div class="wrap"><h2>{nb(h["h2"])}</h2><ul class="help">{li}</ul><div class="help-more">{more}</div></div>
+def services(t):
+    s = t["services"]
+
+    def item(x):
+        rows = "".join(f"<li>{nb(r)}</li>" for r in x["list"])
+        url = wa(f'{t["wa_topic"]} «{x["h3"]}».' if t["lang"] != "en" else f'{t["wa_topic"]} “{x["h3"]}”.')
+        ask = f'<a class="ask" href="{e(url)}" target="_blank" rel="noopener" data-goal="whatsapp" aria-label="{t["wa_ask"]}: {e(x["h3"])}">{t["wa_ask"]}</a>'
+        return (f'<li><div><h3>{nb(x["h3"])}</h3><p class="small">{nb(x["who"])}</p></div>'
+                f'<div><p>{nb(x["text"])}</p><ul class="does">{rows}</ul>{ask}</div></li>')
+
+    return f'''<section id="services">
+  <div class="wrap"><h2>{nb(s["h2"])}</h2><p class="lead">{nb(s["lead"])}</p>
+  <ul class="services">{"".join(map(item, s["items"]))}</ul>
+  <p class="not"><b>{s["no"][0]}</b> {nb(s["no"][1])}</p></div>
 </section>'''
 
 
@@ -169,11 +184,11 @@ def contacts(t):
 
 
 def footer(t):
-    f, h = t["footer"], "#kk" if t["lang"] == "kk" else ""
+    f = t["footer"]
     return f'''<footer class="foot"><div class="wrap">
-  {SIGN}
+  {sign(t)}
   <p>{f["text"]}</p>
-  <p class="foot-b"><span>{nb(f["copy"])}</span><a href="/privacy.html{h}">{f["privacy"]}</a><a href="/terms.html{h}">{f["terms"]}</a></p>
+  <p class="foot-b"><span>{nb(f["copy"])}</span><a href="/privacy.html{anchor(t)}">{f["privacy"]}</a><a href="/terms.html{"#kk" if t["lang"] == "kk" else ""}">{f["terms"]}</a></p>
 </div></footer>'''
 
 
@@ -182,9 +197,13 @@ def cookies(t):
         return ""
     c = t["cookies"]
     return f'''<div class="cookies" id="cookies" role="region" aria-label="Cookies" data-ym="{SITE["metrika_id"]}" data-ga="{SITE["ga_id"]}" hidden>
-  <p>{c["text"]} <a href="/privacy.html{"#kk" if t["lang"] == "kk" else ""}">{t["footer"]["privacy"]}</a></p>
+  <p>{c["text"]} <a href="/privacy.html{anchor(t)}">{t["footer"]["privacy"]}</a></p>
   <div><button class="btn btn-s" type="button" data-ok="1">{c["yes"]}</button><button class="btn btn-line btn-s" type="button" data-ok="0">{c["no"]}</button></div>
 </div>'''
+
+
+def og(t):
+    return "images/og-en.jpg" if t["lang"] == "en" else "images/og.jpg"
 
 
 def schema(t):
@@ -192,38 +211,42 @@ def schema(t):
     social = [SITE["instagram"], SITE["threads"]]
     graph = [
         {"@type": "LegalService", "@id": d + "/#service",
-         "name": "Шехерезада Куралбек, судебный юрист" if t["lang"] == "ru" else "Шехерезада Құралбек, сот заңгері",
-         "description": t["description"], "url": url, "image": d + "/images/og.jpg", "telephone": SITE["phone"],
+         "name": {"ru": "Шехерезада Куралбек, судебный юрист", "kk": "Шехерезада Құралбек, сот заңгері",
+                  "en": "Shekherezada Kuralbek, litigation lawyer"}[t["lang"]],
+         "description": t["description"], "url": url, "image": d + "/" + og(t), "telephone": SITE["phone"],
          "sameAs": social, "areaServed": {"@type": "Country", "name": t["country"]}, "knowsLanguage": ["ru", "kk"],
          "address": [{"@type": "PostalAddress", "streetAddress": a, "addressLocality": c, "addressCountry": "KZ"}
                      for c, a, _ in t["contacts"]["offices"]],
          "openingHoursSpecification": [
              {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "09:00", "closes": "19:00"},
              {"@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "10:00", "closes": "15:00"}],
-         "hasOfferCatalog": {"@type": "OfferCatalog", "name": t["help"]["h2"], "itemListElement": [
-             {"@type": "Offer", "itemOffered": {"@type": "Service", "name": c, "description": a}}
-             for _, a, c in t["help"]["items"]]},
+         "hasOfferCatalog": {"@type": "OfferCatalog", "name": t["services"]["h2"], "itemListElement": [
+             {"@type": "Offer", "itemOffered": {"@type": "Service", "name": x["h3"], "description": ", ".join(x["list"])}}
+             for x in t["services"]["items"]]},
          "founder": {"@id": d + "/#person"}},
-        {"@type": "Person", "@id": d + "/#person", "name": "Шехерезада Құралбек",
-         "alternateName": ["Шехерезада Куралбек", "Құралбек Шехерезада Жан-Айдарқызы", "Shekherezada Kuralbek"],
+        {"@type": "Person", "@id": d + "/#person", "name": " ".join(t["sign"]),
+         "alternateName": ["Шехерезада Құралбек", "Шехерезада Куралбек", "Құралбек Шехерезада Жан-Айдарқызы", "Shekherezada Kuralbek"],
          "jobTitle": t["job"], "url": url, "image": d + "/images/portrait-960.webp",
          "worksFor": {"@type": "Organization", "name": "ZAN PROTECT"}, "sameAs": social,
-         "knowsAbout": [c for _, _, c in t["help"]["items"]]},
+         "knowsAbout": [x["h3"] for x in t["services"]["items"]]},
         {"@type": "FAQPage", "@id": url + "#faq", "inLanguage": t["lang"], "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in t["faq"]["items"]]},
     ]
     return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/")
 
 
+PAGES = {"/": "ru", "/kz/": "kk", "/en/": "en"}
+
+
 def alternates():
     d = SITE["domain"]
-    return [("ru-KZ", d + "/"), ("kk-KZ", d + "/kz/"), ("x-default", d + "/")]
+    return [("ru-KZ", d + "/"), ("kk-KZ", d + "/kz/"), ("en", d + "/en/"), ("x-default", d + "/")]
 
 
 def page(t):
     url = SITE["domain"] + t["path"]
     alt = "\n".join(f'<link rel="alternate" hreflang="{l}" href="{u}">' for l, u in alternates())
-    body = "\n\n".join(f(t) for f in (hero, help_, process, about, reviews, contacts))
+    body = "\n\n".join(f(t) for f in (hero, services, process, about, reviews, contacts))
     return f'''<!DOCTYPE html>
 <html lang="{t["lang"]}">
 <head>
@@ -237,7 +260,7 @@ def page(t):
 <meta property="og:url" content="{url}">
 <meta property="og:title" content="{e(t["title"])}">
 <meta property="og:description" content="{e(t["description"])}">
-<meta property="og:image" content="{SITE["domain"]}{asset("images/og.jpg")}">
+<meta property="og:image" content="{SITE["domain"]}{asset(og(t))}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="{t["og_locale"]}">
@@ -246,7 +269,7 @@ def page(t):
 <link rel="icon" type="image/svg+xml" href="{asset("assets/favicon.svg")}">
 <link rel="icon" type="image/png" sizes="32x32" href="{asset("assets/favicon-32.png")}">
 <link rel="apple-touch-icon" href="{asset("assets/apple-touch-icon.png")}">
-<link rel="preload" href="/assets/fonts/inter-cyrillic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/inter-{"latin" if t["lang"] == "en" else "cyrillic"}-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{asset("assets/css/fonts.css")}">
 <link rel="stylesheet" href="{asset("assets/css/site.css")}">
 <script>document.documentElement.className = "js"</script>
@@ -268,8 +291,8 @@ def page(t):
 
 def sitemap():
     links = "".join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{u}"/>' for l, u in alternates())
-    rows = "".join(f'  <url><loc>{SITE["domain"]}{p}</loc><lastmod>{SITE["lastmod"]}</lastmod>{links if p in ("/", "/kz/") else ""}</url>\n'
-                   for p in ("/", "/kz/", "/privacy.html", "/terms.html"))
+    rows = "".join(f'  <url><loc>{SITE["domain"]}{p}</loc><lastmod>{SITE["lastmod"]}</lastmod>{links if p in PAGES else ""}</url>\n'
+                   for p in (*PAGES, "/privacy.html", "/terms.html"))
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
             f'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n{rows}</urlset>\n')
 
@@ -282,6 +305,6 @@ def write(path, text):
 
 
 if __name__ == "__main__":
-    write("index.html", page(json.loads((SRC / "ru.json").read_text("utf-8"))))
-    write("kz/index.html", page(json.loads((SRC / "kk.json").read_text("utf-8"))))
+    for path, lang in PAGES.items():
+        write(path[1:] + "index.html", page(json.loads((SRC / f"{lang}.json").read_text("utf-8"))))
     write("sitemap.xml", sitemap())
