@@ -13,6 +13,7 @@
 | Казахские тексты | `src/kk.json` |
 | Английские тексты | `src/en.json` |
 | Ссылки, отзывы, счётчики | `src/site.json` |
+| Исследования | `src/research/*.md`, страница собирается в `src/research.py` |
 | Разметка блоков | `src/build.py` |
 | Стили | `assets/css/site.css` |
 | Политика и условия | `privacy.html`, `terms.html` (без сборки) |

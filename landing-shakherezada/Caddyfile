@@ -13,5 +13,9 @@
 	@images path /images/*
 	header @images Cache-Control "public, max-age=604800"
 
+	# у PDF исследования основной адрес: страница
+	@pdf953 path /issledovaniya/p2p-953/*.pdf
+	header @pdf953 Link "<https://digital-lawyer.kz/issledovaniya/p2p-953/>; rel=\"canonical\""
+
 	file_server
 }
