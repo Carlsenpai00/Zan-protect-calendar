@@ -76,7 +76,9 @@
   });
 
   /* ── Заявка: собираем текст и открываем WhatsApp ── */
-  var form = $('#lead'), fields = $$('[data-k]', form), done = $('.done', form);
+  var form = $('#lead');
+  if (!form) return; // на страницах исследований формы нет
+  var fields = $$('[data-k]', form), done = $('.done', form);
   function valid(f) {
     if (f.type === 'checkbox') return f.checked;
     return f.value.trim().length > 0;
