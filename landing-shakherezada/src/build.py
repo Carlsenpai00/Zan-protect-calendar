@@ -297,10 +297,14 @@ def page(t):
 '''
 
 
+STUDY = {"ru": "/issledovaniya/p2p-953/", "kk": "/kz/zertteuler/p2p-953/", "en": "/en/research/p2p-953/"}
+
+
 def sitemap():
     links = "".join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{u}"/>' for l, u in alternates())
-    rows = "".join(f'  <url><loc>{SITE["domain"]}{p}</loc><lastmod>{SITE["lastmod"]}</lastmod>{links if p in PAGES else ""}</url>\n'
-                   for p in (*PAGES, "/issledovaniya/", "/issledovaniya/p2p-953/", "/en/research/p2p-953/", "/privacy.html", "/terms.html"))
+    study = "".join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{SITE["domain"]}{u}"/>' for l, u in (*STUDY.items(), ("x-default", STUDY["ru"])))
+    rows = "".join(f'  <url><loc>{SITE["domain"]}{p}</loc><lastmod>{SITE["lastmod"]}</lastmod>{links if p in PAGES else study if p in STUDY.values() else ""}</url>\n'
+                   for p in (*PAGES, "/issledovaniya/", *STUDY.values(), "/privacy.html", "/terms.html"))
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
             f'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n{rows}</urlset>\n')
 
