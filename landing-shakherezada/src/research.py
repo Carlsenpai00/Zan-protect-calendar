@@ -61,6 +61,11 @@ person={"@type":"Person","@id":B+"/#person","name":"Шехерезада Құр�
 css='<style>.head .lead+.by{margin-top:28px}.text>h2:first-child{margin-top:0}.head .btn.res-btn{margin-top:32px}.dark .res-note{color:var(--mute-d)}</style>\n'
 cssf='''<style>
 .head .acts{margin-top:32px}
+.duo{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:40px clamp(32px,5vw,80px);align-items:center}
+.pair{margin:0}.pair figcaption{color:var(--mute-d);font-size:15px;line-height:1.5}
+.pair blockquote{margin:16px 0 0;padding:20px 24px;border-radius:4px;background:var(--paper);color:var(--night)}
+.pair p{margin:0;font:italic 400 18px/1.45 var(--serif)}.pair p b{color:var(--blue-p)}
+.pair footer{margin-top:12px;font-size:15px;line-height:1.5;color:var(--mute)}.pair strong{font-size:19px;color:var(--night)}
 .ann{padding:0}.ann .post{padding-bottom:clamp(40px,5vw,72px)}.ann h2{margin:0;line-height:1.2;font-size:clamp(25px,2.6vw,32px)}
 .no{white-space:nowrap}.side{align-self:stretch}.toc summary{font-weight:700;cursor:pointer}.toc nav p{margin-top:20px}
 .full h2 .num{margin-right:.35em;color:var(--blue-p);font:italic 400 1em/1 var(--serif)}
@@ -71,6 +76,7 @@ cssf='''<style>
 .nums dt{font-size:26px;font-weight:700;line-height:1.2}.nums dd{margin:8px 0 0;font-size:15px;line-height:1.5;color:var(--mute)}
 .full tr:has(>:nth-child(3))>*{width:auto}.full .four tr>:last-child{width:45%}.four td:nth-child(-n+2){white-space:nowrap}
 .tr{padding-bottom:20px;border-bottom:1px solid var(--rule);font-size:15px;line-height:1.55;color:var(--mute)}.tr+h2{margin-top:36px!important}.pdf-line{margin-top:40px!important}.full .pdf-line a{color:var(--on-blue)}.full hr{margin:64px 0 0;border:0;border-top:1px solid var(--night)}
+@media(max-width:1000px){.duo{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){.ann .post{gap:18px}.side{position:static}.nums{grid-template-columns:minmax(0,1fr)}.toc summary{padding:6px 0}.four table{min-width:600px}.full .four td{hyphens:none}}
 </style>
 '''
@@ -78,24 +84,24 @@ def crumbs(l): return {"@type":"BreadcrumbList","itemListElement":[{"@type":"Lis
 URLS={'ru':RU,'kk':KK,'en':EN}
 # тексты интерфейса и поиска для трёх языков; t и d: заголовок и описание в поиске, kw: запросы, по которым страницу должны находить
 L={
-'ru':dict(url=RU,h1='Криптовалюта и неосновательное обогащение',sub='Кто несёт потери в P2P-сделке, когда деньги перевёл один человек, а цифровой актив получил другой? Статья 953 ГК РК. Анализ 205 судебных актов.',
+'ru':dict(url=RU,h1='Криптовалюта и неосновательное обогащение',sub='Похожие споры о P2P-сделках суды решают по-разному. Разбор 205 судебных актов 2026 года о статье 953 ГК РК.',
  t='Неосновательное обогащение и криптовалюта: ст. 953 ГК РК, P2P',d='Как суды Казахстана решают споры о P2P-сделках с USDT: что доказывает ордер, когда сделка ничтожна, кто возвращает деньги. Исследование 205 судебных актов.',
  kw=['неосновательное обогащение криптовалюта','статья 953 ГК РК','ст 953 ГК РК судебная практика','P2P сделка суд','иск к продавцу USDT','перевод на карту неосновательное обогащение','ничтожная сделка криптовалюта','судебная практика криптовалюта Казахстан','закон о цифровых активах статья 11','статья 12-1 цифровые активы'],
- ogt='Криптовалюта и неосновательное обогащение',ogd='Деньги перевёл один человек, USDT получил другой. Кто несёт потери? 205 судебных актов Казахстана.',
+ ogt='Криптовалюта и неосновательное обогащение',ogd='Похожие споры о P2P-сделках суды решают по-разному. Разбор 205 судебных актов Казахстана 2026 года.',
  up=f'<p><a href="{IDX}">Исследования</a></p>\n  ',name='Шехерезада Құралбек',job='судебный юрист',date='31 декабря 2026 года',ver='версия 1.0',read='Читать исследование',pdf='Открыть PDF',note='PDF, 30 страниц. Бесплатно, без регистрации.',
  ab='Аннотация',toc='Содержание',about='Об исследовании',tr='',pdf2='Открыть исследование в PDF',legal='Материал носит информационный характер и не заменяет консультацию по конкретному делу.',
  crumbs=[("Главная","/"),("Исследования",IDX),('Криптовалюта и неосновательное обогащение',RU)],about_ld=["статья 953 ГК РК","P2P-сделки","USDT","цифровые активы","неосновательное обогащение","судебная практика Казахстана"]),
-'kk':dict(url=KK,h1='Криптовалюта және негізсіз баю',sub='P2P мәмілесінде ақшаны бір адам аударып, цифрлық активті басқа адам алса, шығынды кім көтереді? ҚР Азаматтық кодексінің 953-бабы. 205 сот актісіне талдау.',
+'kk':dict(url=KK,h1='Криптовалюта және негізсіз баю',sub='Соттар P2P мәмілелері туралы ұқсас дауларды әрқалай шешеді. ҚР Азаматтық кодексінің 953-бабына қатысты 2026 жылғы 205 сот актісіне талдау.',
  t='Криптовалюта және негізсіз баю: АК 953-бабы, сот практикасы',d='Қазақстан соттары USDT-мен P2P мәмілелер туралы дауларды қалай шешеді: ордер нені дәлелдейді, мәміле қашан маңызсыз, ақшаны кім қайтарады. 205 сот актісі.',
  kw=['негізсіз баю криптовалюта','негізсіз байлықты қайтару','АК 953-бабы','P2P мәміле сот','USDT сот практикасы','картаға ақша аудару негізсіз баю','маңызсыз мәміле криптовалюта','цифрлық активтер туралы заң','криптовалюта Қазақстан сот'],
- ogt='Криптовалюта және негізсіз баю',ogd='Ақшаны бір адам аударды, USDT-ны басқасы алды. Шығынды кім көтереді? Қазақстанның 205 сот актісі.',
+ ogt='Криптовалюта және негізсіз баю',ogd='Соттар P2P мәмілелері туралы ұқсас дауларды әрқалай шешеді. Қазақстанның 2026 жылғы 205 сот актісіне талдау.',
  up='',name='Шехерезада Құралбек',job='сот заңгері',date='2026 жылғы 31 желтоқсан',ver='1.0 нұсқасы',read='Зерттеуді оқу',pdf='PDF ашу',note='PDF, 30 бет, орыс тілінде. Тегін, тіркелусіз.',
  ab='Аңдатпа',toc='Мазмұны',about='Зерттеу туралы',tr=f'Сот актілері мен сот практикасына жасалған талдаулардан алынған үзінділер зерттеудегі орысша мәтіннен аударылды. Олар соттардың ресми қазақша мәтіні ретінде берілмейді. Іздеу кезінде қолданылған сөздер мен сөз бөліктері бастапқы қалпында сақталды. <a href="{RU}" hreflang="ru">Орыс тіліндегі нұсқа</a>.',pdf2='Зерттеуді PDF-те ашу',legal='Материал ақпараттық сипатта және нақты іс бойынша консультацияны алмастырмайды.',
  crumbs=[("Басты бет","/kz/"),('Криптовалюта және негізсіз баю',KK)],about_ld=["ҚР АК 953-бабы","P2P мәмілелер","USDT","цифрлық активтер","негізсіз баю","Қазақстанның сот практикасы"]),
-'en':dict(url=EN,h1='Cryptocurrency and Unjust Enrichment',sub='Who bears the loss in a P2P trade when one person sent the money and another received the digital asset? Article 953 of the Civil Code of Kazakhstan. Analysis of 205 judicial acts.',
+'en':dict(url=EN,h1='Cryptocurrency and Unjust Enrichment',sub='Courts decide similar P2P crypto disputes differently. An analysis of 205 judicial acts of 2026 on Article 953 of the Civil Code of Kazakhstan.',
  t='Crypto P2P Disputes in Kazakhstan: Unjust Enrichment, Art. 953',d='How courts in Kazakhstan decide P2P crypto disputes: what a USDT order proves, when a trade is void and who returns the money. A study of 205 judicial acts.',
  kw=['Kazakhstan crypto court cases','P2P crypto dispute Kazakhstan','unjust enrichment cryptocurrency','Article 953 Civil Code Kazakhstan','USDT seller sued','Kazakhstan digital assets law','void crypto transaction','crypto litigation lawyer Kazakhstan'],
- ogt='Cryptocurrency and Unjust Enrichment',ogd='One person sent the money, another received the USDT. Who bears the loss? 205 judicial acts from Kazakhstan.',
+ ogt='Cryptocurrency and Unjust Enrichment',ogd='Courts decide similar P2P crypto disputes differently. An analysis of 205 judicial acts of 2026 from Kazakhstan.',
  up='',name='Shekherezada Kuralbek',job='litigation lawyer',date='31 December 2026',ver='version 1.0',read='Read the study',pdf='Open the PDF',note='PDF, 30 pages, in Russian. Free, no registration.',
  ab='Abstract',toc='Contents',about='About the study',tr=f'This is an English translation of the study. Quotations from judicial acts and the Supreme Court’s analysis are translated from Russian and are not official translations. If the texts differ, the <a href="{RU}" hreflang="ru">Russian version</a> prevails.',pdf2='Open the study in PDF',legal='For information only. This is not legal advice.',
  crumbs=[("Home","/en/"),('Cryptocurrency and Unjust Enrichment',EN)],about_ld=["Article 953 of the Civil Code of Kazakhstan","P2P trades","USDT","digital assets","unjust enrichment","court practice in Kazakhstan"]),
@@ -108,6 +114,15 @@ cit=f'''<meta name="citation_title" content="Криптовалюта и нео�
 <meta name="citation_language" content="ru">
 <meta name="citation_pdf_url" content="{B}{PDF}">
 '''
+# две выдержки в шапке, раздел 6.4: почти одинаковая фраза, противоположный итог
+PAIR={
+'ru':('Почти одинаковая фраза, противоположный итог',('Панфиловский районный суд','Деньги взысканы','«Если приговором суда будет установлена вина иных лиц и непричастность <b>ответчика</b>…»'),('Сарыагашский районный суд','В иске отказано','«Если приговором суда будет установлена вина иных лиц и непричастность <b>истца</b>…»')),
+'kk':('Сөйлемдер ұқсас, нәтиже қарама-қарсы',('Панфилов аудандық соты','Ақша өндіріп алынды','«Егер сот үкімімен өзге адамдардың кінәсі және <b>жауапкердің</b> құқыққа қайшы әрекеттерге қатысы жоқ екені анықталса…»'),('Сарыағаш аудандық соты','Қанағаттандырылмады','«Егер сот үкімімен өзге адамдардың кінәсі және <b>талап қоюшының</b> құқыққа қайшы әрекеттерге қатысы жоқ екені анықталса…»')),
+'en':('Almost the same sentence, opposite results',('Panfilov District Court','Repayment ordered','“If a criminal judgment establishes the guilt of other persons and the <b>respondent’s</b> non-involvement…”'),('Saryagash District Court','Claim dismissed','“If a criminal judgment establishes the guilt of other persons and the <b>claimant’s</b> non-involvement…”')),
+}
+def pair(l):
+    c,*q=PAIR[l]
+    return f'<figure class="pair"><figcaption>{c}</figcaption>'+''.join(f'<blockquote><p>{t}</p><footer><strong>{r}</strong><br>{k}</footer></blockquote>' for k,r,t in q)+'</figure>'
 def plain(t): return re.sub(r'\*','',t)
 def study(lang):
     """Порядок: аннотация, полный текст исследования, ниже справочные разделы."""
@@ -117,7 +132,7 @@ def study(lang):
     full=(SRC/('p2p-953.text.html' if lang=='ru' else f'p2p-953.text.{lang}.html')).read_text('utf-8')
     full=re.sub(r'\{\{fig:([\w-]+)\|(.*?)\}\}',lambda m:fig(m[1],lang,html.unescape(m[2])),full)
     ftoc=re.findall(r'<h2 id="(s\d+)">(?:<span class="num">(\d+)</span> )?(.*?)</h2>',full)
-    rep={"@type":"Report","@id":B+url+"#report","headline":c['h1'],"name":c['h1'],"description":c['d'],"abstract":plain(ann.split('\n')[0]),"keywords":', '.join(c['kw']),"inLanguage":lang,"url":B+url,"mainEntityOfPage":B+url,"image":B+url+"og.png","datePublished":"2026-12-31","dateModified":"2026-12-31","version":"1.0","isAccessibleForFree":True,"author":{"@id":B+"/#person"},"publisher":{"@id":B+"/#person"},"about":c['about_ld'],"spatialCoverage":"Kazakhstan","temporalCoverage":"2026-01/2026-09"}
+    rep={"@type":"Report","@id":B+url+"#report","headline":c['h1'],"name":c['h1'],"description":c['d'],"abstract":plain(ann.split('\n')[0]),"keywords":', '.join(c['kw']),"inLanguage":lang,"url":B+url,"mainEntityOfPage":B+url,"image":B+url+"og.png?v=2","datePublished":"2026-12-31","dateModified":"2026-12-31","version":"1.0","isAccessibleForFree":True,"author":{"@id":B+"/#person"},"publisher":{"@id":B+"/#person"},"about":c['about_ld'],"spatialCoverage":"Kazakhstan","temporalCoverage":"2026-01/2026-09"}
     if lang=='ru': rep.update(encoding={"@type":"MediaObject","contentUrl":B+PDF,"encodingFormat":"application/pdf"},workTranslation=[{"@id":B+u+"#report"} for l,u in URLS.items() if l!='ru'])
     else: rep.update(translationOfWork={"@id":B+RU+"#report"})
     qa={"@type":"FAQPage","@id":B+url+"#faq","inLanguage":lang,"mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":plain(a)}} for q,a in faq]}
@@ -126,12 +141,14 @@ def study(lang):
     toch=f'<details class="toc" open><summary>{c["toc"]}</summary><nav aria-label="{c["toc"]}"><ol>'+''.join(f'<li><a href="#{i}">{(n+". ") if n else ""}{h}</a></li>' for i,n,h in ftoc)+f'</ol><p>{c["about"]}</p><ol>'+''.join(f'<li><a href="#p{n}">{html.escape(h)}</a></li>' for n,h in toc)+'</ol></nav></details><script>if(innerWidth<861)document.querySelector(".toc").open=false</script>'
     hl='' if lang=='ru' else ' hreflang="ru"'
     m=f'''<article>
-<header class="dark head"><div class="wrap">
+<header class="dark head"><div class="wrap duo"><div>
   {c['up']}<h1>{c['h1']}</h1>
   <p class="lead">{c['sub']}</p>
   <p class="by"><img src="{img}" width="640" height="804" alt=""><span><a href="{HOME[lang]}#about">{c['name']}</a>, {c['job']}<br><time datetime="2026-12-31">{c['date']}</time>, {c['ver']}</span></p>
   <div class="acts"><a class="btn" href="#text">{c['read']}</a><a class="btn btn-line" href="{PDF}"{hl} data-goal="pdf953">{c['pdf']}</a></div>
   <p class="small res-note">{c['note']}</p>
+  </div>
+  {pair(lang)}
 </div></header>
 <section class="grey ann"><div class="wrap post"><h2 id="abstract">{c['ab']}</h2><div class="text">
 {annb}
@@ -149,10 +166,10 @@ def study(lang):
 </div>
 </article>'''
     kw=f'<meta name="keywords" content="{", ".join(c["kw"])}">\n'
-    save(url,main(nav(head(tpl,url,c['t'],c['d'],c['ogt'],c['ogd'],url+'og.png',ld,alt+kw+(cit if lang=='ru' else '')+css+cssf),URLS,lang),m))
+    save(url,main(nav(head(tpl,url,c['t'],c['d'],c['ogt'],c['ogd'],url+'og.png?v=2',ld,alt+kw+(cit if lang=='ru' else '')+css+cssf),URLS,lang),m))
 for lang in L: study(lang)
 # section index
 ildx={"@context":"https://schema.org","@graph":[person,{"@type":"CollectionPage","name":"Исследования и публикации","url":B+IDX,"inLanguage":"ru","hasPart":{"@id":B+RU+"#report"}},crumbs([("Главная","/"),("Исследования",IDX)])]}
 im=f'''<section class="dark head"><div class="wrap"><h1>Исследования и публикации</h1><p class="lead">Судебная практика Казахстана по цифровым активам и доказательствам. Тексты открыты, регистрация не нужна.</p></div></section>
-<section><div class="wrap"><ul class="posts"><li><p class="small">№ 01<br><time datetime="2026-12-31">31 декабря 2026 года</time></p><div><h2><a href="{RU}">Криптовалюта и неосновательное обогащение</a></h2><p>Кто несёт потери в P2P-сделке, когда деньги перевёл один человек, а цифровой актив получил другой. 205 судебных актов, 30 страниц.</p></div></li></ul></div></section>'''
+<section><div class="wrap"><ul class="posts"><li><p class="small">№ 01<br><time datetime="2026-12-31">31 декабря 2026 года</time></p><div><h2><a href="{RU}">Криптовалюта и неосновательное обогащение</a></h2><p>Похожие споры о P2P-сделках суды решают по-разному. Разбор 205 судебных актов 2026 года, 30 страниц.</p></div></li></ul></div></section>'''
 t=main(nav(head(page('ru'),IDX,'Исследования и публикации | Шехерезада Құралбек','Исследования судебной практики Казахстана: P2P-сделки, цифровые активы, доказательства. Автор: судебный юрист Шехерезада Құралбек. Открытый доступ.','Исследования и публикации','Судебная практика Казахстана по цифровым активам и доказательствам.','/images/og.jpg',ildx,typ='website'),{'ru':IDX,'kk':KK,'en':EN},'ru'),im); save(IDX,t)
