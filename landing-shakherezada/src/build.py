@@ -68,7 +68,7 @@ def langs(t):
 
 
 def header(t):
-    nav = "".join(f'<li><a href="#{i}">{n}</a></li>' for i, n in t["nav"])
+    nav = "".join(f'<li><a href="{i if i.startswith("/") else "#" + i}">{n}</a></li>' for i, n in t["nav"])
     return f'''<header class="top">
   <div class="wrap top-in">
     <a class="logo" href="{t["path"]}">{sign(t)}</a>
@@ -300,7 +300,7 @@ def page(t):
 def sitemap():
     links = "".join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{u}"/>' for l, u in alternates())
     rows = "".join(f'  <url><loc>{SITE["domain"]}{p}</loc><lastmod>{SITE["lastmod"]}</lastmod>{links if p in PAGES else ""}</url>\n'
-                   for p in (*PAGES, "/privacy.html", "/terms.html"))
+                   for p in (*PAGES, "/issledovaniya/", "/issledovaniya/p2p-953/", "/en/research/p2p-953/", "/privacy.html", "/terms.html"))
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
             f'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n{rows}</urlset>\n')
 
@@ -316,3 +316,4 @@ if __name__ == "__main__":
     for path, lang in PAGES.items():
         write(path[1:] + "index.html", page(json.loads((SRC / f"{lang}.json").read_text("utf-8"))))
     write("sitemap.xml", sitemap())
+    import research  # noqa: F401  раздел «Исследования», берёт шапку из собранных страниц
