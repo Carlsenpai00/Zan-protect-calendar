@@ -13,7 +13,7 @@
 | Казахские тексты | `src/kk.json` |
 | Английские тексты | `src/en.json` |
 | Ссылки, отзывы, счётчики | `src/site.json` |
-| Исследования | `src/research/*.md`, страница собирается в `src/research.py` |
+| Исследования | `src/research/*.md`; полный текст исследования дословно из PDF в `src/research/p2p-953.text.html`, схемы в `issledovaniya/p2p-953/fig/`; страница собирается в `src/research.py` |
 | Разметка блоков | `src/build.py` |
 | Стили | `assets/css/site.css` |
 | Политика и условия | `privacy.html`, `terms.html` (без сборки) |

@@ -60,7 +60,12 @@ T='Криптовалюта и неосновательное обогащени
 DESC='Кто несёт потери в P2P-сделке? Исследование практики судов Казахстана по статье 953 ГК РК: 205 актов 2026 года, цифры, расхождения, запросы. PDF бесплатно.'
 OGT='Криптовалюта и неосновательное обогащение'
 OGD='Деньги перевёл один человек, USDT получил другой. Кто несёт потери? 205 судебных актов Казахстана.'
-body,toc,faq=md((SRC/'p2p-953.ru.md').read_text('utf-8'))
+# сверху аннотация, затем полный текст исследования (дословно из PDF), ниже справочные разделы
+ann,rest=re.split(r'\n(?=## )',(SRC/'p2p-953.ru.md').read_text('utf-8').strip(),maxsplit=1)
+annb=md(ann.split('\n',1)[1])[0]
+body,toc,faq=md(rest)
+full=(SRC/'p2p-953.text.html').read_text('utf-8')
+ftoc=re.findall(r'<h2 id="(s\d+)">(?:<span class="num">(\d+)</span> )?(.*?)</h2>',full)
 abstract=re.search(r'## Аннотация\n(.+)',(SRC/'p2p-953.ru.md').read_text('utf-8'))[1]
 ABEN=re.search(r'## Abstract\n(.+)',(SRC/'p2p-953.en.md').read_text('utf-8'))[1]
 def crumbs(l): return {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":i+1,"name":n,"item":B+u} for i,(n,u) in enumerate(l)]}
@@ -74,7 +79,7 @@ cit=f'''<meta name="citation_title" content="Криптовалюта и нео�
 <meta name="citation_pdf_url" content="{B}{PDF}">
 '''
 by='<img src="%s" width="640" height="804" alt="">'%re.search(r'/images/portrait-640\.webp\?v=\w+',tpl)[0]
-toch='<nav class="toc" aria-label="Содержание"><p>Содержание</p><ol>'+''.join(f'<li><a href="#p{n}">{html.escape(h)}</a></li>' for n,h in toc)+'</ol></nav>'
+toch='<details class="toc" open><summary>Содержание</summary><nav aria-label="Содержание"><ol>'+''.join(f'<li><a href="#{i}">{(n+". ") if n else ""}{h}</a></li>' for i,n,h in ftoc)+'</ol><p>Об исследовании</p><ol>'+''.join(f'<li><a href="#p{n}">{html.escape(h)}</a></li>' for n,h in toc)+'</ol></nav></details><script>if(innerWidth<861)document.querySelector(".toc").open=false</script>'
 size='PDF, 30 страниц'
 m=f'''<article>
 <header class="dark head"><div class="wrap">
@@ -82,20 +87,40 @@ m=f'''<article>
   <h1>Криптовалюта и неосновательное обогащение</h1>
   <p class="lead">Кто несёт потери в P2P-сделке, когда деньги перевёл один человек, а цифровой актив получил другой? Статья 953 ГК РК. Анализ 205 судебных актов.</p>
   <p class="by">{by}<span><a href="/#about">Шехерезада Құралбек</a>, судебный юрист<br><time datetime="2026-12-31">31 декабря 2026 года</time>, версия 1.0</span></p>
-  <a class="btn res-btn" href="{PDF}" data-goal="pdf953">Открыть исследование</a>
+  <div class="acts"><a class="btn" href="#text">Читать исследование</a><a class="btn btn-line" href="{PDF}" data-goal="pdf953">Открыть PDF</a></div>
   <p class="small res-note">{size}. Бесплатно, без регистрации.</p>
 </div></header>
-<div class="wrap post">
-  {toch}
-  <div class="text">
+<section class="grey ann"><div class="wrap post"><h2 id="abstract">Аннотация</h2><div class="text">
+{annb}
+</div></div></section>
+<div class="wrap post" id="text">
+  <div class="side">{toch}</div>
+  <div class="text full">
+{full}
+<p class="pdf-line"><a class="btn" href="{PDF}" data-goal="pdf953">Открыть исследование в PDF</a></p>
+<hr>
 {body}
 <p class="small">Материал носит информационный характер и не заменяет консультацию по конкретному делу.</p>
   </div>
 </div>
-</article>
-<section class="dark"><div class="wrap"><h2>Полный текст</h2><p class="lead">30 страниц с цитатами, номерами дел и таблицей редакций закона.</p><a class="btn" href="{PDF}" data-goal="pdf953">Открыть исследование</a></div></section>'''
+</article>'''
 css='<style>.head .lead+.by{margin-top:28px}.text>h2:first-child{margin-top:0}.head .btn.res-btn{margin-top:32px}.dark .res-note{color:var(--mute-d)}</style>\n'
-t=main(nav(head(tpl,RU,'Криптовалюта и статья 953 ГК РК: исследование 205 актов',DESC,OGT,OGD,RU+'og.png',ld,alt+cit+css),RU),m); save(RU,t)
+cssf='''<style>
+.head .acts{margin-top:32px}
+.ann{padding:0}.ann .post{padding-bottom:clamp(40px,5vw,72px)}.ann h2{margin:0;line-height:1.2;font-size:clamp(25px,2.6vw,32px)}
+.no{white-space:nowrap}.side{align-self:stretch}.toc summary{font-weight:700;cursor:pointer}.toc nav p{margin-top:20px}
+.full h2 .num{margin-right:.35em;color:var(--blue-p);font:italic 400 1em/1 var(--serif)}
+.full blockquote footer{margin-top:14px;font:400 15px/1.5 var(--sans);color:var(--mute)}
+.full figure{margin:36px 0}.full figure img{display:block;width:100%;max-width:600px;height:auto;margin-top:14px}
+.full figcaption{margin-top:12px;font-size:15px;line-height:1.5;color:var(--mute)}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 28px;margin:32px 0!important;padding:24px 0;border:solid var(--rule);border-width:1px 0}
+.nums dt{font-size:26px;font-weight:700;line-height:1.2}.nums dd{margin:8px 0 0;font-size:15px;line-height:1.5;color:var(--mute)}
+.full tr:has(>:nth-child(3))>*{width:auto}.full .four tr>:last-child{width:45%}.four td:nth-child(-n+2){white-space:nowrap}
+.pdf-line{margin-top:40px!important}.full .pdf-line a{color:var(--on-blue)}.full hr{margin:64px 0 0;border:0;border-top:1px solid var(--night)}
+@media(max-width:860px){.ann .post{gap:18px}.side{position:static}.nums{grid-template-columns:minmax(0,1fr)}.toc summary{padding:6px 0}.four table{min-width:600px}.full .four td{hyphens:none}}
+</style>
+'''
+t=main(nav(head(tpl,RU,'Криптовалюта и статья 953 ГК РК: исследование 205 актов',DESC,OGT,OGD,RU+'og.png',ld,alt+cit+css+cssf),RU),m); save(RU,t)
 # section index
 ildx={"@context":"https://schema.org","@graph":[person,{"@type":"CollectionPage","name":"Исследования и публикации","url":B+IDX,"inLanguage":"ru","hasPart":{"@id":B+RU+"#report"}},crumbs([("Главная","/"),("Исследования",IDX)])]}
 im=f'''<section class="dark head"><div class="wrap"><h1>Исследования и публикации</h1><p class="lead">Судебная практика Казахстана по цифровым активам и доказательствам. Тексты открыты, регистрация не нужна.</p></div></section>
