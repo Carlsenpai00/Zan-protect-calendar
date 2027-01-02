@@ -93,7 +93,7 @@ def hero(t):
       {wa_btn(t)}
       <p class="note">{nb(h["note"])}</p>
     </div>
-    <img class="hero-pic" src="{asset("images/portrait-960.webp")}" srcset="{srcset}" sizes="(max-width: 680px) 100vw, 400px" width="1290" height="1620" alt="{h["alt"]}" fetchpriority="high">
+    <img class="hero-pic" src="{asset("images/portrait-960.webp")}" srcset="{srcset}" sizes="(max-width: 680px) 128px, 400px" width="1290" height="1620" alt="{h["alt"]}" fetchpriority="high">
   </div>
 </section>'''
 
