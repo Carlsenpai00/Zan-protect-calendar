@@ -52,6 +52,7 @@ def head(t,path,title,desc,ogt,ogd,img,ld,extra='',typ='article',loc='ru_KZ'):
         t=re.sub(r'(<meta property="%s" content=")[^"]*'%k,lambda m:m[1]+v,t,count=1)
     t=re.sub(r'<script type="application/ld\+json">.*?</script>',lambda m:'<script type="application/ld+json">'+json.dumps(ld,ensure_ascii=False)+'</script>',t,count=1,flags=re.S)
     return t
+OGV={'ru':'og.png?v=2','kk':'og.png?v=3','en':'og.png?v=2'}
 HOME={'ru':'/','kk':'/kz/','en':'/en/'}
 def page(lang): return re.sub(r'href="#(?!main)',f'href="{HOME[lang]}#',(ROOT/HOME[lang].strip('/')/'index.html').read_text('utf-8'))
 def nav(t,urls,lang):
@@ -146,7 +147,7 @@ def study(lang):
     ftoc=re.findall(r'<h2 id="(s\d+)">(?:<span class="num">(\d+)</span> )?(.*?)</h2>',full)
     full=re.sub(r'<h3>(?=6\.(\d) )',r'<h3 id="s6-\1">',full)
     src=[{"@type":"CreativeWork","name":html.unescape(n),"url":html.unescape(u)} for u,n in re.findall(r'<a href="(https://[^"]+)"[^>]*>(.*?)</a>',full[full.index('id="s14"'):])]
-    rep={"@type":["Article","Report"],"@id":B+url+"#report","headline":c['h1'],"name":c['h1'],"description":c['d'],"abstract":plain(ann.split('\n')[0]),"keywords":', '.join(c['kw']),"inLanguage":lang,"url":B+url,"mainEntityOfPage":B+url,"image":B+url+"og.png?v=2","datePublished":"2026-12-31","dateModified":MOD,"version":"1.0","isAccessibleForFree":True,"author":{"@id":B+"/#person"},"publisher":{"@id":B+"/#person"},"about":c['about_ld'],"spatialCoverage":"Kazakhstan","temporalCoverage":"2026-01/2026-09","citation":src}
+    rep={"@type":["Article","Report"],"@id":B+url+"#report","headline":c['h1'],"name":c['h1'],"description":c['d'],"abstract":plain(ann.split('\n')[0]),"keywords":', '.join(c['kw']),"inLanguage":lang,"url":B+url,"mainEntityOfPage":B+url,"image":B+url+OGV[lang],"datePublished":"2026-12-31","dateModified":MOD,"version":"1.0","isAccessibleForFree":True,"author":{"@id":B+"/#person"},"publisher":{"@id":B+"/#person"},"about":c['about_ld'],"spatialCoverage":"Kazakhstan","temporalCoverage":"2026-01/2026-09","citation":src}
     if lang=='ru': rep.update(encoding={"@type":"MediaObject","contentUrl":B+PDF,"encodingFormat":"application/pdf"},workTranslation=[{"@id":B+u+"#report"} for l,u in URLS.items() if l!='ru'])
     else: rep.update(translationOfWork={"@id":B+RU+"#report"})
     if lang=='kk': rep.update(encoding={"@type":"MediaObject","contentUrl":B+PDFS['kk'],"encodingFormat":"application/pdf","inLanguage":"kk"})
@@ -182,7 +183,7 @@ def study(lang):
 </div>
 </article>'''
     kw=f'<meta name="keywords" content="{", ".join(c["kw"])}">\n'
-    save(url,main(nav(head(tpl,url,c['t'],c['d'],c['ogt'],c['ogd'],url+'og.png?v=2',ld,alt+kw+META+(cit if lang=='ru' else '')+css+cssf),URLS,lang),m))
+    save(url,main(nav(head(tpl,url,c['t'],c['d'],c['ogt'],c['ogd'],url+OGV[lang],ld,alt+kw+META+(cit if lang=='ru' else '')+css+cssf),URLS,lang),m))
 for lang in L: study(lang)
 # section index
 ildx={"@context":"https://schema.org","@graph":[person("ru"),{"@type":"CollectionPage","name":"Исследования и публикации","url":B+IDX,"inLanguage":"ru","hasPart":{"@id":B+RU+"#report"}},crumbs([("Главная","/"),("Исследования",IDX)])]}
