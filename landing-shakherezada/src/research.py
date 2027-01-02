@@ -13,11 +13,13 @@ SRC = ROOT / "src" / "research"
 sys.path.insert(0, str(ROOT / "src"))
 from figures import fig  # noqa: E402
 B = "https://digital-lawyer.kz"
+SITE = json.loads((ROOT/"src"/"site.json").read_text("utf-8"))
 RU='/issledovaniya/p2p-953/'; EN='/en/research/p2p-953/'; KK='/kz/zertteuler/p2p-953/'; IDX='/issledovaniya/'
 PDF=RU+'Kuralbek_P2P_953_2026_v1.0.pdf'
 def nb(t): return re.sub(r'(?<=\d) (?=%|млн|\d{3}\b|из\b|акт|реш)','\u00a0',t)
 def inl(t):
     t=html.escape(t,quote=False); t=re.sub(r'\*\*(.+?)\*\*',r'<b>\1</b>',t); t=re.sub(r'\*(.+?)\*',r'<i>\1</i>',t)
+    t=re.sub(r'\[([^\]]+)\]\((#[\w-]+)\)',r'<a href="\2">\1</a>',t)
     t=re.sub(r'(https://[^\s<]+[^\s<.])',r'<a href="\1">\1</a>',t); return nb(t)
 def md(s):
     o=[];toc=[];faq=[];n=0;L=s.strip().split('\n');i=0;h2=''
@@ -26,8 +28,9 @@ def md(s):
         if l.startswith('## '):
             n+=1;h2=l[3:];toc.append((n,h2));o.append(f'<h2 id="p{n}">{inl(h2)}</h2>')
         elif l.startswith('### '):
-            o.append(f'<h3>{inl(l[4:])}</h3>')
-            if h2.startswith(('Вопросы','Questions','Сұрақтар')): faq.append((l[4:],L[i+1]))
+            q=h2.startswith(('Вопросы','Questions','Сұрақтар'))
+            if q: faq.append((l[4:],L[i+1]))
+            o.append(f'<h3 id="q{len(faq)}">{inl(l[4:])}</h3>' if q else f'<h3>{inl(l[4:])}</h3>')
         elif l.startswith('| '):
             rows=[]
             while i<len(L) and L[i].startswith('| '): rows.append([c.strip() for c in L[i].strip('| ').split('|')]);i+=1
@@ -57,7 +60,10 @@ def save(path,t):
     (ROOT/path.strip('/')).mkdir(parents=True,exist_ok=True)
     (ROOT/path.strip('/')/'index.html').write_text(t,'utf-8',newline='\n')
 def main(t,m): return re.sub(r'<main id="main">.*</main>',lambda _:'<main id="main">\n'+m+'\n</main>',t,count=1,flags=re.S)
-person={"@type":"Person","@id":B+"/#person","name":"Шехерезада Құралбек","alternateName":["Shekherezada Kuralbek","Шехерезада Куралбек"],"jobTitle":"Судебный юрист","url":B+"/","sameAs":["https://www.instagram.com/shekherezada.kuralbek","https://www.threads.com/@shekherezada.kuralbek"]}
+PERSON={'ru':("Шехерезада Құралбек","Судебный юрист"),'kk':("Шехерезада Құралбек","Сот заңгері"),'en':("Shekherezada Kuralbek","Litigation lawyer")}
+def person(l):
+    n,j=PERSON[l]
+    return {"@type":"Person","@id":B+"/#person","name":n,"alternateName":["Shekherezada Kuralbek","Шехерезада Құралбек","Шехерезада Куралбек"],"jobTitle":j,"url":B+"/","image":B+"/images/portrait-960.webp","worksFor":{"@type":"Organization","name":"ZAN PROTECT"},"knowsAbout":L[l]['about_ld'],"sameAs":[SITE["instagram"],SITE["threads"],SITE["linkedin"]]}
 css='<style>.head .lead+.by{margin-top:28px}.text>h2:first-child{margin-top:0}.head .btn.res-btn{margin-top:32px}.dark .res-note{color:var(--mute-d)}</style>\n'
 cssf='''<style>
 .head .acts{margin-top:32px}
@@ -85,7 +91,7 @@ URLS={'ru':RU,'kk':KK,'en':EN}
 # тексты интерфейса и поиска для трёх языков; t и d: заголовок и описание в поиске, kw: запросы, по которым страницу должны находить
 L={
 'ru':dict(url=RU,h1='Криптовалюта и неосновательное обогащение',sub='Похожие споры о P2P-сделках суды решают по-разному. Разбор 205 судебных актов 2026 года о статье 953 ГК РК.',
- t='Неосновательное обогащение и криптовалюта: ст. 953 ГК РК, P2P',d='Как суды Казахстана решают споры о P2P-сделках с USDT: что доказывает ордер, когда сделка ничтожна, кто возвращает деньги. Исследование 205 судебных актов.',
+ t='Неосновательное обогащение и криптовалюта: судебная практика РК',d='Как суды Казахстана решают споры о P2P-сделках с USDT по ст. 953 ГК РК: что доказывает ордер, ничтожна ли сделка, кто возвращает деньги. Анализ 205 актов.',
  kw=['неосновательное обогащение криптовалюта','статья 953 ГК РК','ст 953 ГК РК судебная практика','P2P сделка суд','иск к продавцу USDT','перевод на карту неосновательное обогащение','ничтожная сделка криптовалюта','судебная практика криптовалюта Казахстан','закон о цифровых активах статья 11','статья 12-1 цифровые активы'],
  ogt='Криптовалюта и неосновательное обогащение',ogd='Похожие споры о P2P-сделках суды решают по-разному. Разбор 205 судебных актов Казахстана 2026 года.',
  up=f'<p><a href="{IDX}">Исследования</a></p>\n  ',name='Шехерезада Құралбек',job='судебный юрист',date='31 декабря 2026 года',ver='версия 1.0',read='Читать исследование',pdf='Открыть PDF',note='PDF, 30 страниц. Бесплатно, без регистрации.',
@@ -106,13 +112,18 @@ L={
  ab='Abstract',toc='Contents',about='About the study',tr=f'This is an English translation of the study. Quotations from judicial acts and the Supreme Court’s analysis are translated from Russian and are not official translations. If the texts differ, the <a href="{RU}" hreflang="ru">Russian version</a> prevails.',pdf2='Open the study in PDF',legal='For information only. This is not legal advice.',
  crumbs=[("Home","/en/"),('Cryptocurrency and Unjust Enrichment',EN)],about_ld=["Article 953 of the Civil Code of Kazakhstan","P2P trades","USDT","digital assets","unjust enrichment","court practice in Kazakhstan"]),
 }
-person={"@type":"Person","@id":B+"/#person","name":"Шехерезада Құралбек","alternateName":["Shekherezada Kuralbek","Шехерезада Куралбек"],"jobTitle":"Судебный юрист","url":B+"/","sameAs":["https://www.instagram.com/shekherezada.kuralbek","https://www.threads.com/@shekherezada.kuralbek"]}
 alt=''.join(f'<link rel="alternate" hreflang="{l}" href="{B}{u}">\n' for l,u in(*URLS.items(),('x-default',RU)))
 cit=f'''<meta name="citation_title" content="Криптовалюта и неосновательное обогащение. Кто несёт потери в P2P-сделке, когда деньги перевёл один человек, а цифровой актив получил другой?">
 <meta name="citation_author" content="Құралбек, Шехерезада">
 <meta name="citation_publication_date" content="2026/12/31">
 <meta name="citation_language" content="ru">
 <meta name="citation_pdf_url" content="{B}{PDF}">
+'''
+MOD=SITE['lastmod_pages'][RU]
+META=f'''<meta name="robots" content="max-snippet:-1,max-image-preview:large">
+<meta property="article:published_time" content="2026-12-31">
+<meta property="article:modified_time" content="{MOD}">
+<meta property="article:author" content="{B}/">
 '''
 # две выдержки в шапке, раздел 6.4: почти одинаковая фраза, противоположный итог
 PAIR={
@@ -132,11 +143,13 @@ def study(lang):
     full=(SRC/('p2p-953.text.html' if lang=='ru' else f'p2p-953.text.{lang}.html')).read_text('utf-8')
     full=re.sub(r'\{\{fig:([\w-]+)\|(.*?)\}\}',lambda m:fig(m[1],lang,html.unescape(m[2])),full)
     ftoc=re.findall(r'<h2 id="(s\d+)">(?:<span class="num">(\d+)</span> )?(.*?)</h2>',full)
-    rep={"@type":"Report","@id":B+url+"#report","headline":c['h1'],"name":c['h1'],"description":c['d'],"abstract":plain(ann.split('\n')[0]),"keywords":', '.join(c['kw']),"inLanguage":lang,"url":B+url,"mainEntityOfPage":B+url,"image":B+url+"og.png?v=2","datePublished":"2026-12-31","dateModified":"2026-12-31","version":"1.0","isAccessibleForFree":True,"author":{"@id":B+"/#person"},"publisher":{"@id":B+"/#person"},"about":c['about_ld'],"spatialCoverage":"Kazakhstan","temporalCoverage":"2026-01/2026-09"}
+    full=re.sub(r'<h3>(?=6\.(\d) )',r'<h3 id="s6-\1">',full)
+    src=[{"@type":"CreativeWork","name":html.unescape(n),"url":html.unescape(u)} for u,n in re.findall(r'<a href="(https://[^"]+)"[^>]*>(.*?)</a>',full[full.index('id="s14"'):])]
+    rep={"@type":["Article","Report"],"@id":B+url+"#report","headline":c['h1'],"name":c['h1'],"description":c['d'],"abstract":plain(ann.split('\n')[0]),"keywords":', '.join(c['kw']),"inLanguage":lang,"url":B+url,"mainEntityOfPage":B+url,"image":B+url+"og.png?v=2","datePublished":"2026-12-31","dateModified":MOD,"version":"1.0","isAccessibleForFree":True,"author":{"@id":B+"/#person"},"publisher":{"@id":B+"/#person"},"about":c['about_ld'],"spatialCoverage":"Kazakhstan","temporalCoverage":"2026-01/2026-09","citation":src}
     if lang=='ru': rep.update(encoding={"@type":"MediaObject","contentUrl":B+PDF,"encodingFormat":"application/pdf"},workTranslation=[{"@id":B+u+"#report"} for l,u in URLS.items() if l!='ru'])
     else: rep.update(translationOfWork={"@id":B+RU+"#report"})
-    qa={"@type":"FAQPage","@id":B+url+"#faq","inLanguage":lang,"mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":plain(a)}} for q,a in faq]}
-    ld={"@context":"https://schema.org","@graph":[person,rep,qa,crumbs(c['crumbs'])]}
+    qa={"@type":"FAQPage","@id":B+url+"#faq","inLanguage":lang,"mainEntity":[{"@type":"Question","name":q,"url":f"{B}{url}#q{i}","acceptedAnswer":{"@type":"Answer","text":plain(a)}} for i,(q,a) in enumerate(faq,1)]}
+    ld={"@context":"https://schema.org","@graph":[person(lang),rep,qa,crumbs(c['crumbs'])]}
     img=re.search(r'/images/portrait-640\.webp\?v=\w+',tpl)[0]
     toch=f'<details class="toc" open><summary>{c["toc"]}</summary><nav aria-label="{c["toc"]}"><ol>'+''.join(f'<li><a href="#{i}">{(n+". ") if n else ""}{h}</a></li>' for i,n,h in ftoc)+f'</ol><p>{c["about"]}</p><ol>'+''.join(f'<li><a href="#p{n}">{html.escape(h)}</a></li>' for n,h in toc)+'</ol></nav></details><script>if(innerWidth<861)document.querySelector(".toc").open=false</script>'
     hl='' if lang=='ru' else ' hreflang="ru"'
@@ -166,10 +179,10 @@ def study(lang):
 </div>
 </article>'''
     kw=f'<meta name="keywords" content="{", ".join(c["kw"])}">\n'
-    save(url,main(nav(head(tpl,url,c['t'],c['d'],c['ogt'],c['ogd'],url+'og.png?v=2',ld,alt+kw+(cit if lang=='ru' else '')+css+cssf),URLS,lang),m))
+    save(url,main(nav(head(tpl,url,c['t'],c['d'],c['ogt'],c['ogd'],url+'og.png?v=2',ld,alt+kw+META+(cit if lang=='ru' else '')+css+cssf),URLS,lang),m))
 for lang in L: study(lang)
 # section index
-ildx={"@context":"https://schema.org","@graph":[person,{"@type":"CollectionPage","name":"Исследования и публикации","url":B+IDX,"inLanguage":"ru","hasPart":{"@id":B+RU+"#report"}},crumbs([("Главная","/"),("Исследования",IDX)])]}
+ildx={"@context":"https://schema.org","@graph":[person("ru"),{"@type":"CollectionPage","name":"Исследования и публикации","url":B+IDX,"inLanguage":"ru","hasPart":{"@id":B+RU+"#report"}},crumbs([("Главная","/"),("Исследования",IDX)])]}
 im=f'''<section class="dark head"><div class="wrap"><h1>Исследования и публикации</h1><p class="lead">Судебная практика Казахстана по цифровым активам и доказательствам. Тексты открыты, регистрация не нужна.</p></div></section>
 <section><div class="wrap"><ul class="posts"><li><p class="small">№ 01<br><time datetime="2026-12-31">31 декабря 2026 года</time></p><div><h2><a href="{RU}">Криптовалюта и неосновательное обогащение</a></h2><p>Похожие споры о P2P-сделках суды решают по-разному. Разбор 205 судебных актов 2026 года, 30 страниц.</p></div></li></ul></div></section>'''
 t=main(nav(head(page('ru'),IDX,'Исследования и публикации | Шехерезада Құралбек','Исследования судебной практики Казахстана: P2P-сделки, цифровые активы, доказательства. Автор: судебный юрист Шехерезада Құралбек. Открытый доступ.','Исследования и публикации','Судебная практика Казахстана по цифровым активам и доказательствам.','/images/og.jpg',ildx,typ='website'),{'ru':IDX,'kk':KK,'en':EN},'ru'),im); save(IDX,t)

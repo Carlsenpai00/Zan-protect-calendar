@@ -105,8 +105,9 @@ def services(t):
         rows = "".join(f"<li>{nb(r)}</li>" for r in x["list"])
         url = wa(f'{t["wa_topic"]} «{x["h3"]}».' if t["lang"] != "en" else f'{t["wa_topic"]} “{x["h3"]}”.')
         ask = f'<a class="ask" href="{e(url)}" target="_blank" rel="noopener" data-goal="whatsapp" aria-label="{t["wa_ask"]}: {e(x["h3"])}">{t["wa_ask"]}</a>'
+        more = f'<p><a href="{x["more"][0]}">{nb(x["more"][1])}</a></p>' if x.get("more") else ""
         return (f'<li><div><h3>{nb(x["h3"])}</h3><p class="small">{nb(x["who"])}</p></div>'
-                f'<div><p>{nb(x["text"])}</p><ul class="does">{rows}</ul>{ask}</div></li>')
+                f'<div><p>{nb(x["text"])}</p><ul class="does">{rows}</ul>{more}{ask}</div></li>')
 
     return f'''<section id="services">
   <div class="wrap"><h2>{nb(s["h2"])}</h2><p class="lead">{nb(s["lead"])}</p>
@@ -217,6 +218,7 @@ def og(t):
 def schema(t):
     url, d = SITE["domain"] + t["path"], SITE["domain"]
     social = [SITE["instagram"], SITE["threads"]]
+    profiles = social + [SITE["linkedin"]]
     graph = [
         {"@type": "LegalService", "@id": d + "/#service",
          "name": {"ru": "Шехерезада Куралбек, судебный юрист", "kk": "Шехерезада Құралбек, сот заңгері",
@@ -235,7 +237,7 @@ def schema(t):
         {"@type": "Person", "@id": d + "/#person", "name": " ".join(t["sign"]),
          "alternateName": ["Шехерезада Құралбек", "Шехерезада Куралбек", "Құралбек Шехерезада Жан-Айдарқызы", "Shekherezada Kuralbek"],
          "jobTitle": t["job"], "url": url, "image": d + "/images/portrait-960.webp",
-         "worksFor": {"@type": "Organization", "name": "ZAN PROTECT"}, "sameAs": social,
+         "worksFor": {"@type": "Organization", "name": "ZAN PROTECT"}, "sameAs": profiles,
          "knowsAbout": [x["h3"] for x in t["services"]["items"]] + ["OSINT"]},
         {"@type": "FAQPage", "@id": url + "#faq", "inLanguage": t["lang"], "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in t["faq"]["items"]]},
@@ -303,7 +305,7 @@ STUDY = {"ru": "/issledovaniya/p2p-953/", "kk": "/kz/zertteuler/p2p-953/", "en":
 def sitemap():
     links = "".join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{u}"/>' for l, u in alternates())
     study = "".join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{SITE["domain"]}{u}"/>' for l, u in (*STUDY.items(), ("x-default", STUDY["ru"])))
-    rows = "".join(f'  <url><loc>{SITE["domain"]}{p}</loc><lastmod>{SITE["lastmod"]}</lastmod>{links if p in PAGES else study if p in STUDY.values() else ""}</url>\n'
+    rows = "".join(f'  <url><loc>{SITE["domain"]}{p}</loc><lastmod>{SITE["lastmod_pages"].get(p, SITE["lastmod"])}</lastmod>{links if p in PAGES else study if p in STUDY.values() else ""}</url>\n'
                    for p in (*PAGES, "/issledovaniya/", *STUDY.values(), "/privacy.html", "/terms.html"))
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
             f'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n{rows}</urlset>\n')
