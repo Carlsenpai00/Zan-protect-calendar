@@ -16,6 +16,7 @@ B = "https://digital-lawyer.kz"
 SITE = json.loads((ROOT/"src"/"site.json").read_text("utf-8"))
 RU='/issledovaniya/p2p-953/'; EN='/en/research/p2p-953/'; KK='/kz/zertteuler/p2p-953/'; IDX='/issledovaniya/'
 PDF=RU+'Kuralbek_P2P_953_2026_v1.0.pdf'
+PDFS={'ru':PDF,'kk':KK+'Kuralbek_P2P_953_2026_KZ_v1.0.pdf','en':PDF}
 def nb(t): return re.sub(r'(?<=\d) (?=%|млн|\d{3}\b|из\b|акт|реш)','\u00a0',t)
 def inl(t):
     t=html.escape(t,quote=False); t=re.sub(r'\*\*(.+?)\*\*',r'<b>\1</b>',t); t=re.sub(r'\*(.+?)\*',r'<i>\1</i>',t)
@@ -101,7 +102,7 @@ L={
  t='Криптовалюта және негізсіз баю: АК 953-бабы, сот практикасы',d='Қазақстан соттары USDT-мен P2P мәмілелер туралы дауларды қалай шешеді: ордер нені дәлелдейді, мәміле қашан маңызсыз, ақшаны кім қайтарады. 205 сот актісі.',
  kw=['негізсіз баю криптовалюта','негізсіз байлықты қайтару','АК 953-бабы','P2P мәміле сот','USDT сот практикасы','картаға ақша аудару негізсіз баю','маңызсыз мәміле криптовалюта','цифрлық активтер туралы заң','криптовалюта Қазақстан сот'],
  ogt='Криптовалюта және негізсіз баю',ogd='Соттар P2P мәмілелері туралы ұқсас дауларды әрқалай шешеді. Қазақстанның 2026 жылғы 205 сот актісіне талдау.',
- up='',name='Шехерезада Құралбек',job='сот заңгері',date='2026 жылғы 31 желтоқсан',ver='1.0 нұсқасы',read='Зерттеуді оқу',pdf='PDF ашу',note='PDF, 30 бет, орыс тілінде. Тегін, тіркелусіз.',
+ up='',name='Шехерезада Құралбек',job='сот заңгері',date='2026 жылғы 31 желтоқсан',ver='1.0 нұсқасы',read='Зерттеуді оқу',pdf='PDF ашу',note=f'PDF қазақ тілінде, 34 бет. Тегін, тіркелусіз. <a href="{PDF}" hreflang="ru" data-goal="pdf953">Орыс тіліндегі PDF</a>.',
  ab='Аңдатпа',toc='Мазмұны',about='Зерттеу туралы',tr=f'Сот актілері мен сот практикасына жасалған талдаулардан алынған үзінділер зерттеудегі орысша мәтіннен аударылды. Олар соттардың ресми қазақша мәтіні ретінде берілмейді. Іздеу кезінде қолданылған сөздер мен сөз бөліктері бастапқы қалпында сақталды. <a href="{RU}" hreflang="ru">Орыс тіліндегі нұсқа</a>.',pdf2='Зерттеуді PDF-те ашу',legal='Материал ақпараттық сипатта және нақты іс бойынша консультацияны алмастырмайды.',
  crumbs=[("Басты бет","/kz/"),('Криптовалюта және негізсіз баю',KK)],about_ld=["ҚР АК 953-бабы","P2P мәмілелер","USDT","цифрлық активтер","негізсіз баю","Қазақстанның сот практикасы"]),
 'en':dict(url=EN,h1='Cryptocurrency and Unjust Enrichment',sub='Courts decide similar P2P crypto disputes differently. An analysis of 205 judicial acts of 2026 on Article 953 of the Civil Code of Kazakhstan.',
@@ -128,7 +129,7 @@ META=f'''<meta name="robots" content="max-snippet:-1,max-image-preview:large">
 # две выдержки в шапке, раздел 6.4: почти одинаковая фраза, противоположный итог
 PAIR={
 'ru':('Почти одинаковая фраза, противоположный итог',('Панфиловский районный суд','Деньги взысканы','«Если приговором суда будет установлена вина иных лиц и непричастность <b>ответчика</b>…»'),('Сарыагашский районный суд','В иске отказано','«Если приговором суда будет установлена вина иных лиц и непричастность <b>истца</b>…»')),
-'kk':('Сөйлемдер ұқсас, нәтиже қарама-қарсы',('Панфилов аудандық соты','Ақша өндіріп алынды','«Егер сот үкімімен өзге адамдардың кінәсі және <b>жауапкердің</b> құқыққа қайшы әрекеттерге қатысы жоқ екені анықталса…»'),('Сарыағаш аудандық соты','Қанағаттандырылмады','«Егер сот үкімімен өзге адамдардың кінәсі және <b>талап қоюшының</b> құқыққа қайшы әрекеттерге қатысы жоқ екені анықталса…»')),
+'kk':('Тұжырымдары ұқсас, шешімдері қарама-қарсы',('Панфилов аудандық соты','Ақша өндіріп алынды','«Егер сот үкімімен өзге адамдардың кінәсі және <b>жауапкердің</b> құқыққа қайшы әрекеттерге қатысы жоқ екені анықталса…»'),('Сарыағаш аудандық соты','Талап қанағаттандырылмады','«Егер сот үкімімен өзге адамдардың кінәсі және <b>талап қоюшының</b> құқыққа қайшы әрекеттерге қатысы жоқ екені анықталса…»')),
 'en':('Almost the same sentence, opposite results',('Panfilov District Court','Repayment ordered','“If a criminal judgment establishes the guilt of other persons and the <b>respondent’s</b> non-involvement…”'),('Saryagash District Court','Claim dismissed','“If a criminal judgment establishes the guilt of other persons and the <b>claimant’s</b> non-involvement…”')),
 }
 def pair(l):
@@ -148,17 +149,18 @@ def study(lang):
     rep={"@type":["Article","Report"],"@id":B+url+"#report","headline":c['h1'],"name":c['h1'],"description":c['d'],"abstract":plain(ann.split('\n')[0]),"keywords":', '.join(c['kw']),"inLanguage":lang,"url":B+url,"mainEntityOfPage":B+url,"image":B+url+"og.png?v=2","datePublished":"2026-12-31","dateModified":MOD,"version":"1.0","isAccessibleForFree":True,"author":{"@id":B+"/#person"},"publisher":{"@id":B+"/#person"},"about":c['about_ld'],"spatialCoverage":"Kazakhstan","temporalCoverage":"2026-01/2026-09","citation":src}
     if lang=='ru': rep.update(encoding={"@type":"MediaObject","contentUrl":B+PDF,"encodingFormat":"application/pdf"},workTranslation=[{"@id":B+u+"#report"} for l,u in URLS.items() if l!='ru'])
     else: rep.update(translationOfWork={"@id":B+RU+"#report"})
+    if lang=='kk': rep.update(encoding={"@type":"MediaObject","contentUrl":B+PDFS['kk'],"encodingFormat":"application/pdf","inLanguage":"kk"})
     qa={"@type":"FAQPage","@id":B+url+"#faq","inLanguage":lang,"mainEntity":[{"@type":"Question","name":q,"url":f"{B}{url}#q{i}","acceptedAnswer":{"@type":"Answer","text":plain(a)}} for i,(q,a) in enumerate(faq,1)]}
     ld={"@context":"https://schema.org","@graph":[person(lang),rep,qa,crumbs(c['crumbs'])]}
     img=re.search(r'/images/portrait-640\.webp\?v=\w+',tpl)[0]
     toch=f'<details class="toc" open><summary>{c["toc"]}</summary><nav aria-label="{c["toc"]}"><ol>'+''.join(f'<li><a href="#{i}">{(n+". ") if n else ""}{h}</a></li>' for i,n,h in ftoc)+f'</ol><p>{c["about"]}</p><ol>'+''.join(f'<li><a href="#p{n}">{html.escape(h)}</a></li>' for n,h in toc)+'</ol></nav></details><script>if(innerWidth<861)document.querySelector(".toc").open=false</script>'
-    hl='' if lang=='ru' else ' hreflang="ru"'
+    hl=' hreflang="ru"' if lang=='en' else ''
     m=f'''<article>
 <header class="dark head"><div class="wrap duo"><div>
   {c['up']}<h1>{c['h1']}</h1>
   <p class="lead">{c['sub']}</p>
   <p class="by"><img src="{img}" width="640" height="804" alt=""><span><a href="{HOME[lang]}#about">{c['name']}</a>, {c['job']}<br><time datetime="2026-12-31">{c['date']}</time>, {c['ver']}</span></p>
-  <div class="acts"><a class="btn" href="#text">{c['read']}</a><a class="btn btn-line" href="{PDF}"{hl} data-goal="pdf953">{c['pdf']}</a></div>
+  <div class="acts"><a class="btn" href="#text">{c['read']}</a><a class="btn btn-line" href="{PDFS[lang]}"{hl} data-goal="pdf953">{c['pdf']}</a></div>
   <p class="small res-note">{c['note']}</p>
   </div>
   {pair(lang)}
@@ -171,7 +173,8 @@ def study(lang):
   <div class="text full">
 {f'<p class="tr">{c["tr"]}</p>' if c['tr'] else ''}
 {full}
-<p class="pdf-line"><a class="btn" href="{PDF}"{hl} data-goal="pdf953">{c['pdf2']}</a></p>
+<p class="pdf-line"><a class="btn" href="{PDFS[lang]}"{hl} data-goal="pdf953">{c['pdf2']}</a></p>
+{f'<p>{c["note"]}</p>' if lang=="kk" else ""}
 <hr>
 {body}
 <p class="small">{c['legal']}</p>
