@@ -17,6 +17,7 @@ SITE = json.loads((ROOT/"src"/"site.json").read_text("utf-8"))
 RU='/issledovaniya/p2p-953/'; EN='/en/research/p2p-953/'; KK='/kz/zertteuler/p2p-953/'; IDX='/issledovaniya/'
 PDF=RU+'Kuralbek_P2P_953_2026_v1.0.pdf'
 PDFS={'ru':PDF,'kk':KK+'Kuralbek_P2P_953_2026_KZ_v1.0.pdf','en':PDF}
+PDFV={'ru':'','kk':'?v=2','en':''}  # увеличить после пересборки PDF: Cloudflare держит старый файл до 4 часов
 def nb(t): return re.sub(r'(?<=\d) (?=%|млн|\d{3}\b|из\b|акт|реш)','\u00a0',t)
 def inl(t):
     t=html.escape(t,quote=False); t=re.sub(r'\*\*(.+?)\*\*',r'<b>\1</b>',t); t=re.sub(r'\*(.+?)\*',r'<i>\1</i>',t)
@@ -161,7 +162,7 @@ def study(lang):
   {c['up']}<h1>{c['h1']}</h1>
   <p class="lead">{c['sub']}</p>
   <p class="by"><img src="{img}" width="640" height="804" alt=""><span><a href="{HOME[lang]}#about">{c['name']}</a>, {c['job']}<br><time datetime="2026-12-31">{c['date']}</time>, {c['ver']}</span></p>
-  <div class="acts"><a class="btn" href="#text">{c['read']}</a><a class="btn btn-line" href="{PDFS[lang]}"{hl} data-goal="pdf953">{c['pdf']}</a></div>
+  <div class="acts"><a class="btn" href="#text">{c['read']}</a><a class="btn btn-line" href="{PDFS[lang]}{PDFV[lang]}"{hl} data-goal="pdf953">{c['pdf']}</a></div>
   <p class="small res-note">{c['note']}</p>
   </div>
   {pair(lang)}
@@ -174,7 +175,7 @@ def study(lang):
   <div class="text full">
 {f'<p class="tr">{c["tr"]}</p>' if c['tr'] else ''}
 {full}
-<p class="pdf-line"><a class="btn" href="{PDFS[lang]}"{hl} data-goal="pdf953">{c['pdf2']}</a></p>
+<p class="pdf-line"><a class="btn" href="{PDFS[lang]}{PDFV[lang]}"{hl} data-goal="pdf953">{c['pdf2']}</a></p>
 {f'<p>{c["note"]}</p>' if lang=="kk" else ""}
 <hr>
 {body}
